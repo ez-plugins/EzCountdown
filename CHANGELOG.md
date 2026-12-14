@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Minecraft 26.4 support** - CI Paper/Folia smoke tests now target the latest MC 26.4 builds (Java 25) instead of 26.1.
+- **Minecraft 26.4 support** - CI Paper/Folia smoke tests now target the latest MC 26.4 builds (Java 25) instead of 26.1 (Folia uses 26.3, its latest release).
 
 ## [2.0.2] - 2026-07-07
 

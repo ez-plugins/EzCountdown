@@ -24,6 +24,13 @@ jobs:
           # MC 26.x requires Java 25+
           - mc-prefix: "26.4"
             java: 21
+          # Folia has not released 26.4 yet; test its latest 26.x (26.3) instead
+          - platform: folia
+            mc-prefix: "26.4"
+        include:
+          - platform: folia
+            mc-prefix: "26.3"
+            java: 25
 
     steps:
       - name: Checkout
