@@ -24,6 +24,10 @@ class DisplayEditorUnitTest {
 
     @BeforeEach
     void setUp() {
+        // Guard against a mock server leaked by another test (avoids "Cannot redefine singleton Server")
+        if (MockBukkit.isMocked()) {
+            MockBukkit.unmock();
+        }
         server = MockBukkit.mock();
     }
 
