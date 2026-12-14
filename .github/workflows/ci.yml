@@ -18,11 +18,11 @@ jobs:
       fail-fast: false
       matrix:
         platform: [paper, folia]
-        mc-prefix: ["1.21", "26.1"]
+        mc-prefix: ["1.21", "26.4"]
         java: [21, 25]
         exclude:
-          # MC 26.1 requires Java 25+
-          - mc-prefix: "26.1"
+          # MC 26.x requires Java 25+
+          - mc-prefix: "26.4"
             java: 21
 
     steps:
