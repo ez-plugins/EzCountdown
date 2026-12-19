@@ -44,6 +44,9 @@ public final class CreateSubcommand implements Subcommand {
         }
         // Pre-strip --display flags so they don't interfere with positional arg parsing
         EnumSet<DisplayType> displayOverride = EnumSet.noneOf(DisplayType.class);
+        java.util.List<String> audienceWorlds = new java.util.ArrayList<>();
+        String permissionOverride = null;
+        boolean playerScope = false;
         {
             java.util.List<String> filtered = new java.util.ArrayList<>();
             for (int i = 0; i < args.length; i++) {
@@ -55,11 +58,32 @@ public final class CreateSubcommand implements Subcommand {
                         sender.sendMessage(messageManager.message("commands.create.invalid-display", Map.of("type", raw)));
                         return;
                     }
+                } else if ("--world".equalsIgnoreCase(args[i]) && i + 1 < args.length) {
+                    String raw = args[++i];
+                    if (org.bukkit.Bukkit.getWorld(raw) == null) {
+                        sender.sendMessage(messageManager.message("commands.create.invalid-world", Map.of("world", raw)));
+                        return;
+                    }
+                    audienceWorlds.add(org.bukkit.Bukkit.getWorld(raw).getName());
+                } else if ("--permission".equalsIgnoreCase(args[i]) && i + 1 < args.length) {
+                    permissionOverride = args[++i];
+                } else if ("--scope".equalsIgnoreCase(args[i]) && i + 1 < args.length) {
+                    String raw = args[++i];
+                    if ("player".equalsIgnoreCase(raw)) {
+                        playerScope = true;
+                    } else if (!"global".equalsIgnoreCase(raw)) {
+                        sender.sendMessage(messageManager.message("commands.create.invalid-scope", Map.of("scope", raw)));
+                        return;
+                    }
                 } else {
                     filtered.add(args[i]);
                 }
             }
             args = filtered.toArray(new String[0]);
+        }
+        if (args.length < 3) {
+            sender.sendMessage(messageManager.message("commands.create.usage"));
+            return;
         }
         String name = args[1];
         String typeToken = args[2];
@@ -82,7 +106,7 @@ public final class CreateSubcommand implements Subcommand {
             .type(type)
             .displayTypes(displayTypes)
             .updateIntervalSeconds(registry.defaults().updateIntervalSeconds())
-            .visibilityPermission(registry.defaults().visibilityPermission())
+            .visibilityPermission(permissionOverride != null ? permissionOverride : registry.defaults().visibilityPermission())
             .formatMessage(registry.defaults().formatMessage())
             .startMessage(registry.defaults().startMessage())
             .endMessage(registry.defaults().endMessage())
@@ -90,6 +114,11 @@ public final class CreateSubcommand implements Subcommand {
             .zoneId(registry.defaults().zoneId())
             .autoRestart(false)
             .restartDelaySeconds(0);
+
+        if (playerScope && !com.skyblockexp.ezcountdown.api.model.CountdownScope.supportsPlayerScope(type)) {
+            sender.sendMessage(messageManager.message("commands.create.scope-player-type"));
+            return;
+        }
 
         CountdownTypeHandler handler = registry.getHandler(type);
         Countdown countdown = null;
@@ -184,6 +213,16 @@ public final class CreateSubcommand implements Subcommand {
             sender.sendMessage(messageManager.message("commands.create.invalid-args", Map.of("reason", ex.getMessage())));
             return;
         }
+        if (countdown == null) {
+            sender.sendMessage(messageManager.message("commands.create.usage"));
+            return;
+        }
+        countdown.setAudienceWorlds(audienceWorlds);
+        if (playerScope) {
+            countdown.setScope(com.skyblockexp.ezcountdown.api.model.CountdownScope.PLAYER);
+            countdown.setRunning(false);
+            countdown.setTargetInstant(null);
+        }
         if (!manager.createCountdown(countdown)) {
             sender.sendMessage(messageManager.message("commands.create.exists", Map.of("name", name)));
             return;
@@ -202,6 +241,18 @@ public final class CreateSubcommand implements Subcommand {
             return java.util.List.of("manual", "recurring", "duration", "2026-01-01").stream()
                     .filter(entry -> entry.startsWith(args[2].toLowerCase(Locale.ROOT)))
                     .toList();
+        }
+        if (args.length > 3) {
+            String prev = args[args.length - 2].toLowerCase(Locale.ROOT);
+            String cur = args[args.length - 1].toLowerCase(Locale.ROOT);
+            java.util.List<String> options;
+            switch (prev) {
+                case "--scope" -> options = java.util.List.of("global", "player");
+                case "--world" -> options = org.bukkit.Bukkit.getWorlds().stream().map(org.bukkit.World::getName).toList();
+                case "--display" -> options = java.util.Arrays.stream(DisplayType.values()).map(Enum::name).toList();
+                default -> options = java.util.List.of("--scope", "--world", "--permission", "--display");
+            }
+            return options.stream().filter(o -> o.toLowerCase(Locale.ROOT).startsWith(cur)).toList();
         }
         return java.util.List.of();
     }

@@ -10,13 +10,14 @@ defaults:
   end: "{prefix}<red>Countdown</red> <white>{name}</white> <gray>has ended.</gray>"
 
 commands:
+  player-not-found: "{prefix}<red>Player</red> <white>{player}</white> <red>is not online.</red>"
   no-permission: "{prefix}<red>You do not have permission to use this command.</red>"
   error: "{prefix}<red>An error occurred:</red> <white>{reason}</white>"
   usage:
     header: "{prefix}<white>Available commands:</white>"
     create: "<gray>/countdown create <name> <date|duration|manual|recurring></gray>"
-    start: "<gray>/countdown start <name></gray>"
-    stop: "<gray>/countdown stop <name></gray>"
+    start: "<gray>/countdown start <name> [player]</gray>"
+    stop: "<gray>/countdown stop <name> [player]</gray>"
     delete: "<gray>/countdown delete <name></gray>"
     list: "<gray>/countdown list</gray>"
     info: "<gray>/countdown info <name></gray>"
@@ -33,16 +34,28 @@ commands:
     invalid-display: "{prefix}<red>Unknown display type:</red> <white>{type}</white><red>. Valid types: ACTION_BAR, BOSS_BAR, CHAT, TITLE, SCOREBOARD, DIALOG</red>"
     exists: "{prefix}<red>A countdown named</red> <white>{name}</white> <red>already exists.</red>"
     success: "{prefix}<green>Created countdown</green> <white>{name}</white><green>.</green>"
+    invalid-args: "{prefix}<red>Invalid arguments:</red> <white>{reason}</white>"
+    invalid-timezone: "{prefix}<red>Unknown timezone. Use an IANA id such as Europe/London or UTC.</red>"
+    invalid-missed-run-policy: "{prefix}<red>Unknown missed-run policy. Use SKIP, RUN_SINGLE or RUN_ALL.</red>"
+    invalid-world: "{prefix}<red>Unknown world:</red> <white>{world}</white>"
+    invalid-scope: "{prefix}<red>Unknown scope:</red> <white>{scope}</white><red>. Use global or player.</red>"
+    scope-player-type: "{prefix}<red>Per-player countdowns must be of type duration or manual.</red>"
   start:
     no-permission: "{prefix}<red>You do not have permission to start countdowns.</red>"
-    usage: "{prefix}<yellow>Usage:</yellow> <gray>/countdown start <name></gray>"
+    usage: "{prefix}<yellow>Usage:</yellow> <gray>/countdown start <name> [player]</gray>"
     success: "{prefix}<green>Countdown</green> <white>{name}</white> <green>started.</green>"
+    success-player: "{prefix}<green>Countdown</green> <white>{name}</white> <green>started for</green> <white>{player}</white><green>.</green>"
+    already-player: "{prefix}<yellow>Countdown</yellow> <white>{name}</white> <gray>is already running for</gray> <white>{player}</white><gray>.</gray>"
+    player-required: "{prefix}<red>{name} is a per-player countdown. Specify a player: /countdown start {name} <player></red>"
     missing: "{prefix}<red>Countdown</red> <white>{name}</white> <red>was not found.</red>"
     already: "{prefix}<yellow>Countdown</yellow> <white>{name}</white> <gray>is already running.</gray>"
   stop:
     no-permission: "{prefix}<red>You do not have permission to stop countdowns.</red>"
-    usage: "{prefix}<yellow>Usage:</yellow> <gray>/countdown stop <name></gray>"
+    usage: "{prefix}<yellow>Usage:</yellow> <gray>/countdown stop <name> [player]</gray>"
     success: "{prefix}<green>Countdown</green> <white>{name}</white> <green>stopped.</green>"
+    success-player: "{prefix}<green>Countdown</green> <white>{name}</white> <green>stopped for</green> <white>{player}</white><green>.</green>"
+    already-player: "{prefix}<yellow>Countdown</yellow> <white>{name}</white> <gray>is not running for</gray> <white>{player}</white><gray>.</gray>"
+    player-required: "{prefix}<red>{name} is a per-player countdown. Specify a player: /countdown stop {name} <player></red>"
     missing: "{prefix}<red>Countdown</red> <white>{name}</white> <red>was not found.</red>"
     already: "{prefix}<yellow>Countdown</yellow> <white>{name}</white> <gray>is already stopped.</gray>"
   delete:
@@ -68,10 +81,33 @@ commands:
     running: "<gray>Running:</gray> <white>{running}</white>"
     display: "<gray>Display:</gray> <white>{display}</white>"
     target: "<gray>Target:</gray> <white>{target}</white>"
+    scope-player: "<gray>Scope:</gray> <white>PLAYER</white> <gray>(each player runs their own, {active} running now)</gray>"
+    permission: "<gray>Visible with permission:</gray> <white>{permission}</white>"
+    worlds: "<gray>Visible in worlds:</gray> <white>{worlds}</white>"
+  gui:
+    no-permission: "{prefix}<red>You do not have permission to open the countdown GUI.</red>"
+    only-players: "{prefix}<red>The countdown GUI can only be opened by players.</red>"
+  location:
+    no-permission: "{prefix}<red>You do not have permission to manage locations.</red>"
   reload:
     no-permission: "{prefix}<red>You do not have permission to reload.</red>"
     success: "{prefix}<green>EzCountdown reloaded.</green>"
     unsupported: "{prefix}<red>Reload is not supported.</red>"
+
+# Feedback shown by the in-game editor (/countdown gui)
+gui:
+  edit:
+    saved: "{prefix}<green>Saved changes to</green> <white>{name}</white><green>.</green>"
+    invalid-duration: "{prefix}<red>Invalid duration:</red> <white>{reason}</white>"
+    start-countdown:
+      missing: "{prefix}<red>Countdown</red> <white>{name}</white> <red>was not found.</red>"
+  display:
+    toggled: "{prefix}<green>Updated display types for</green> <white>{name}</white><green>.</green>"
+  commands:
+    added: "{prefix}<green>Added an end command to</green> <white>{name}</white><green>.</green>"
+    edited: "{prefix}<green>Edited an end command of</green> <white>{name}</white><green>.</green>"
+    moved: "{prefix}<green>Moved an end command of</green> <white>{name}</white><green>.</green>"
+    removed: "{prefix}<green>Removed an end command from</green> <white>{name}</white><green>.</green>"
 
 # Example translations referenced from countdowns.yml with {translate:example.*}
 example:

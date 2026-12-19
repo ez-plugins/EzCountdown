@@ -135,4 +135,40 @@ public class YamlCountdownStorageRoundtripTest {
                 "BUG ACTIVE — countdown reset to full duration on restart. " +
                 "Expected remaining ≈ " + remainingSeconds + "s but got " + reloadedRemainingSeconds + "s.");
     }
+
+    @Test
+    public void saveAndLoadRoundtrip_preservesScopeAndWorlds() throws Exception {
+        File tmp = File.createTempFile("countdowns-scope", ".yml");
+        tmp.delete();
+        CountdownDefaults defaults = new CountdownDefaults(EnumSet.noneOf(DisplayType.class), 1, null, "{formatted}", "start", "end", true, ZoneId.of("UTC"));
+        YamlCountdownStorage storage = new YamlCountdownStorage(defaults, tmp, java.util.logging.Logger.getLogger("test-scope"));
+        storage.setHandlerRegistry(Map.of(CountdownType.DURATION, new DurationHandler()));
+
+        Countdown c = new Countdown("personal", CountdownType.DURATION, EnumSet.noneOf(DisplayType.class), 1, "events.use", "{formatted}", "s", "e", List.of(), ZoneId.of("UTC"));
+        c.setDurationSeconds(30);
+        c.setScope(com.skyblockexp.ezcountdown.api.model.CountdownScope.PLAYER);
+        c.setAudienceWorlds(List.of("World_Nether"));
+        c.setRunning(true);
+        storage.saveCountdowns(List.of(c));
+
+        YamlCountdownStorage reloader = new YamlCountdownStorage(defaults, tmp, java.util.logging.Logger.getLogger("test-scope2"));
+        reloader.setHandlerRegistry(Map.of(CountdownType.DURATION, new DurationHandler()));
+        Countdown loaded = reloader.loadCountdowns().iterator().next();
+        assertEquals(com.skyblockexp.ezcountdown.api.model.CountdownScope.PLAYER, loaded.getScope());
+        assertEquals(java.util.Set.of("world_nether"), loaded.getAudienceWorlds());
+        assertEquals("events.use", loaded.getVisibilityPermission());
+        assertFalse(loaded.isRunning(), "a PLAYER template never runs by itself");
+        assertNull(loaded.getTargetInstant());
+        tmp.delete();
+    }
+
+    @Test
+    public void playerScopeOnFixedDateIsRejectedOnLoad() throws Exception {
+        File tmp = File.createTempFile("countdowns-badscope", ".yml");
+        java.nio.file.Files.writeString(tmp.toPath(), "countdowns:\n  bad:\n    type: FIXED_DATE\n    target: \"2099-01-01 00:00\"\n    scope: PLAYER\n");
+        CountdownDefaults defaults = new CountdownDefaults(EnumSet.noneOf(DisplayType.class), 1, null, "{formatted}", "start", "end", true, ZoneId.of("UTC"));
+        YamlCountdownStorage storage = new YamlCountdownStorage(defaults, tmp, java.util.logging.Logger.getLogger("test-bad"));
+        assertTrue(storage.loadCountdowns().isEmpty());
+        tmp.delete();
+    }
 }

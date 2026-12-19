@@ -21,6 +21,10 @@ public class ToggleRunningAction implements GuiAction {
     public ActionResult handle(InventoryClickEvent event, Player player, String cdName, Optional<Countdown> countdown) {
         if (countdown.isEmpty()) return ActionResult.none();
         Countdown cd = countdown.get();
+        if (cd.getScope() == com.skyblockexp.ezcountdown.api.model.CountdownScope.PLAYER) {
+            player.sendMessage(messageManager.message("commands.start.player-required", java.util.Map.of("name", cdName)));
+            return ActionResult.handled();
+        }
         if (cd.isRunning()) {
             manager.stopCountdown(cdName);
             player.sendMessage(messageManager.message("commands.stop.success", java.util.Map.of("name", cdName)));

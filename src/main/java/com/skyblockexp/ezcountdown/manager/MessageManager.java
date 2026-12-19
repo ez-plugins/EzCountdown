@@ -18,6 +18,7 @@ public final class MessageManager {
 
     private File messagesFile;
     private FileConfiguration configuration;
+    private YamlConfiguration bundledDefaults = new YamlConfiguration();
     private String prefix;
     private boolean miniMessageEnabled;
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
@@ -35,12 +36,26 @@ public final class MessageManager {
 
     public void reload() {
         configuration = YamlConfiguration.loadConfiguration(messagesFile);
+        bundledDefaults = loadBundledDefaults();
         prefix = configuration.getString("prefix", "");
         miniMessageEnabled = configuration.getBoolean("use-minimessage", false);
     }
 
     public String raw(String key) {
-        return configuration.getString(key, "");
+        return configuration.getString(key, bundledDefaults.getString(key, ""));
+    }
+
+    /**
+     * The messages.yml shipped inside the jar. Servers keep the messages.yml they generated on
+     * first start, so keys added by later releases would otherwise resolve to an empty string.
+     */
+    private static YamlConfiguration loadBundledDefaults() {
+        try (java.io.InputStream in = MessageManager.class.getResourceAsStream("/messages.yml")) {
+            if (in == null) return new YamlConfiguration();
+            return YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        } catch (Exception ex) {
+            return new YamlConfiguration();
+        }
     }
 
     public String message(String key) {
@@ -73,7 +88,7 @@ public final class MessageManager {
         while (matcher.find()) {
             found = true;
             String key = matcher.group(1);
-            String val = configuration.getString(key, null);
+            String val = configuration.getString(key, bundledDefaults.getString(key, null));
             if (val == null) {
                 try {
                     EzCountdownPlugin plugin = JavaPlugin.getPlugin(EzCountdownPlugin.class);

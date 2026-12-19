@@ -42,10 +42,11 @@ public class GuiActionRegistryUnitTest {
                 mock(CommandsEditor.class)
         );
 
-        for (int i = 0; i <= 10; i++) {
+        // 11 = visibility permission, 12 = audience worlds, 13 = scope toggle
+        for (int i = 0; i <= 13; i++) {
             assertTrue(registry.forEditorSlot(i).isPresent());
         }
-        assertFalse(registry.forEditorSlot(11).isPresent());
+        assertFalse(registry.forEditorSlot(14).isPresent());
         assertFalse(registry.forEditorSlot(-1).isPresent());
 
         assertTrue(registry.forDisplaySlot(0).isPresent());

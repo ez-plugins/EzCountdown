@@ -3,6 +3,8 @@
 
 EzCountdown provides configurable countdown timers for events, launches, and maintenance windows across your server.
 
+**Download:** [Modrinth](https://modrinth.com/plugin/ezcountdown) · [Hangar](https://hangar.papermc.io/EzPlugins/EzCountdown) · [GitHub Releases](https://github.com/ez-plugins/EzCountdown/releases) · **Support:** [EzPlugins Discord](https://discord.gg/yWP95XfmBS) · **More plugins:** [EzPlugins on Modrinth](https://modrinth.com/user/Shadow48402)
+
 ## Features
 - Fixed date, duration, recurring, and manual countdown modes.
 - Display options: action bar, boss bar (1.9+), chat, title, and scoreboard.
@@ -10,8 +12,12 @@ EzCountdown provides configurable countdown timers for events, launches, and mai
 - PlaceholderAPI support for `%ezcountdown_<name>_days%`, `_hours`, `_minutes`, `_seconds`, and `_formatted`.
 - Customizable messages (messages.yml), permissions, and update intervals.
 - Run console commands when countdowns finish.
+- **Per-player countdowns** (`scope: PLAYER`): each player starts and finishes their own timer; `{player}` works in end commands.
+- **Audience scoping**: limit a countdown to a permission and/or specific worlds (`display.visibility`, `display.worlds`).
 - GUI editor support for start/end messages, display modes, end commands, and start/end sounds.
 - **Developer API**: send ephemeral one-shot notifications from your plugin without touching YAML (see [API overview](docs/api/README.md)).
+
+![Per-player cooldown](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/per-player-timer.jpg)
 
 ## Commands
 See [docs/commands.md](docs/commands.md) for the full command list and usage.
@@ -100,3 +106,38 @@ countdowns:
 			start: spawn
 			end: arena
 ```
+
+## More plugins from EzPlugins
+
+EzCountdown is part of the **EzPlugins** series: lightweight plugins for Paper, Spigot and Purpur (most with Folia support) that share the same style of configuration.
+
+**Economy & shops**
+
+- [EzEconomy](https://modrinth.com/plugin/ezeconomy) - Fast Vault economy provider (YML, MySQL, SQLite, MongoDB), multi-currency
+- [EzShops](https://modrinth.com/plugin/ezshops) - Shop menus with smart pricing and sign trading
+- [EzAuction](https://modrinth.com/plugin/ezauction) - Menu-first marketplace with listings and buy orders
+- [EzTax](https://modrinth.com/plugin/eztax) - Taxes, money sinks and inflation control
+- [EzBounty](https://modrinth.com/plugin/ezplugins-ezbounty) - Put money on players' heads
+
+**Events & world management**
+
+- [EzSeasons](https://modrinth.com/plugin/ezseasons) - Scheduled resets for your world and other plugins
+- [EzClean](https://modrinth.com/plugin/ezclean) - Recurring entity clears and lag prevention
+- [EzFlyTime](https://modrinth.com/plugin/ezflytime) - Sell flight time with vouchers, particles and a countdown boss bar
+- [EzRTP](https://modrinth.com/plugin/ezplugins-ezrtp) - Safe random teleport with biome filters, GUI world selection and cooldowns
+
+**Gameplay**
+
+- [EzLifesteal](https://modrinth.com/plugin/ezlifesteal) - Heart stealing with leaderboard and auto-ban
+- [EzBoost](https://modrinth.com/plugin/ezboost) - Token-based speed, movement and gameplay boosters
+- [EzMine](https://modrinth.com/plugin/ezmine) - Mining ranks, smarter ore drops and custom pickaxes
+- [EzSkills](https://modrinth.com/plugin/ez-skills) - Skill XP, leveling and timed abilities with a clean API
+- [EzGenerators](https://modrinth.com/plugin/ezgenerators) - Fast, upgradeable block generators
+
+**Utilities & security**
+
+- [EzAfk](https://modrinth.com/plugin/ezafk) - Lightweight AFK management for staff and players
+- [EzAuth](https://modrinth.com/plugin/ezplugins-ezauth) - Authentication with 2FA, syncs with XenForo, WordPress or Laravel
+- [Teams API](https://modrinth.com/plugin/teams-api) - Passive bridge plugin so team plugins can talk to each other
+
+Browse the full series on the [EzPlugins Modrinth profile](https://modrinth.com/user/Shadow48402) or in the [EzPlugins collection](https://modrinth.com/collection/Q98Ov6dA). Questions or ideas? Join the [EzPlugins Discord](https://discord.gg/yWP95XfmBS).

@@ -131,6 +131,41 @@ public final class EditorMenu {
         endSound.setItemMeta(esm);
         inv.setItem(10, endSound);
 
+        ItemStack perm = new ItemStack(MaterialCompat.resolve("TRIPWIRE_HOOK", "LEVER"));
+        ItemMeta pm = perm.getItemMeta();
+        pm.setDisplayName(ChatColor.LIGHT_PURPLE + "Edit Visibility Permission");
+        String permValue = countdown.getVisibilityPermission() == null ? "(everyone)" : countdown.getVisibilityPermission();
+        pm.setLore(List.of(
+            ChatColor.GRAY + "Current: " + permValue,
+            ChatColor.DARK_GRAY + "Type a permission node",
+            ChatColor.DARK_GRAY + "Type 'none' to show to everyone"
+        ));
+        perm.setItemMeta(pm);
+        inv.setItem(11, perm);
+
+        ItemStack worlds = new ItemStack(MaterialCompat.resolve("GRASS_BLOCK", "GRASS"));
+        ItemMeta wm = worlds.getItemMeta();
+        wm.setDisplayName(ChatColor.GREEN + "Edit Audience Worlds");
+        String worldValue = countdown.getAudienceWorlds().isEmpty() ? "(all worlds)" : String.join(", ", new java.util.TreeSet<>(countdown.getAudienceWorlds()));
+        wm.setLore(List.of(
+            ChatColor.GRAY + "Current: " + worldValue,
+            ChatColor.DARK_GRAY + "Type world names separated by spaces",
+            ChatColor.DARK_GRAY + "Type 'none' for all worlds"
+        ));
+        worlds.setItemMeta(wm);
+        inv.setItem(12, worlds);
+
+        boolean perPlayer = countdown.getScope() == com.skyblockexp.ezcountdown.api.model.CountdownScope.PLAYER;
+        ItemStack scope = new ItemStack(MaterialCompat.resolve("PLAYER_HEAD", "SKULL_ITEM"));
+        ItemMeta scm = scope.getItemMeta();
+        scm.setDisplayName(ChatColor.GOLD + "Toggle Per-Player Scope");
+        scm.setLore(List.of(
+            ChatColor.GRAY + "Scope: " + (perPlayer ? "PLAYER (each player runs their own)" : "GLOBAL (shared)"),
+            ChatColor.DARK_GRAY + "Only duration/manual countdowns can be per-player"
+        ));
+        scope.setItemMeta(scm);
+        inv.setItem(13, scope);
+
         player.openInventory(inv);
     }
 

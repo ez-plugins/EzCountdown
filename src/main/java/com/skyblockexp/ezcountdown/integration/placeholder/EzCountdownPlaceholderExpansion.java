@@ -53,6 +53,12 @@ public final class EzCountdownPlaceholderExpansion extends PlaceholderExpansion 
             return "";
         }
         Countdown countdown = countdownOptional.get();
+        if (countdown.isPlayerScoped()) {
+            // Per-player countdown: resolve the requesting player's own running copy.
+            if (player == null) return "0";
+            countdown = manager.getPlayerSession(countdown.getName(), player.getUniqueId()).orElse(null);
+            if (countdown == null) return "0";
+        }
         if (!countdown.isRunning() || countdown.getTargetInstant() == null) {
             return "0";
         }
