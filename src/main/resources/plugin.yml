@@ -20,3 +20,9 @@ permissions:
   ezcountdown.admin:
     description: Allows administrators to manage countdowns.
     default: op
+  ezcountdown.player.start:
+    description: Allows a player to start their own copy of a per-player (scope PLAYER) countdown.
+    default: false
+  ezcountdown.player.stop:
+    description: Allows a player to stop their own copy of a per-player (scope PLAYER) countdown.
+    default: false

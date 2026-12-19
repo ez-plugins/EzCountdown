@@ -38,8 +38,23 @@ public final class InfoSubcommand implements Subcommand {
         Countdown countdown = countdownOptional.get();
         sender.sendMessage(messageManager.message("commands.info.header", Map.of("name", countdown.getName())));
         sender.sendMessage(messageManager.message("commands.info.type", Map.of("type", countdown.getType().name())));
-        sender.sendMessage(messageManager.message("commands.info.running", Map.of("running", String.valueOf(countdown.isRunning()))));
+        // A per-player template never runs itself; its running copies are listed under "Scope" below.
+        if (countdown.getScope() != com.skyblockexp.ezcountdown.api.model.CountdownScope.PLAYER) {
+            sender.sendMessage(messageManager.message("commands.info.running", Map.of("running", String.valueOf(countdown.isRunning()))));
+        }
         sender.sendMessage(messageManager.message("commands.info.display", Map.of("display", countdown.getDisplayTypes().toString())));
+        if (countdown.getScope() == com.skyblockexp.ezcountdown.api.model.CountdownScope.PLAYER) {
+            int active = registry.countdowns().getPlayerSessionCount(countdown.getName());
+            sender.sendMessage(messageManager.message("commands.info.scope-player", Map.of("active", String.valueOf(active))));
+        }
+        String perm = countdown.getVisibilityPermission();
+        if (perm != null && !perm.isBlank()) {
+            sender.sendMessage(messageManager.message("commands.info.permission", Map.of("permission", perm)));
+        }
+        if (!countdown.getAudienceWorlds().isEmpty()) {
+            sender.sendMessage(messageManager.message("commands.info.worlds",
+                    Map.of("worlds", String.join(", ", new java.util.TreeSet<>(countdown.getAudienceWorlds())))));
+        }
         if (countdown.getTargetInstant() != null) {
             sender.sendMessage(messageManager.message("commands.info.target",
                     Map.of("target", countdown.getTargetInstant().atZone(countdown.getZoneId()).toString())));

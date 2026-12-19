@@ -32,6 +32,14 @@ Duration values accept `h` (hours), `m` (minutes), `s` (seconds), and combinatio
 | `--timezone <ZoneId>` | IANA timezone | `UTC`, `Europe/London` |
 | `--missed-run-policy <policy>` | Handle missed runs | `SKIP`, `RUN_SINGLE`, `RUN_ALL` |
 
+**Scope and audience flags** (any type; `--scope player` only for `duration` / `manual`):
+
+| Flag | Description | Example value |
+|---|---|---|
+| `--scope <global\|player>` | Shared countdown or per-player template | `player` |
+| `--world <name>` | Only show to players in this world (repeatable) | `world_nether` |
+| `--permission <node>` | Only show to players with this permission | `events.nether` |
+
 Example  -  announce every 2 hours, UTC:
 
 ```
@@ -43,9 +51,11 @@ Example  -  announce every 2 hours, UTC:
 ### `/countdown start` / `/countdown stop`
 
 ```
-/countdown start <name>
-/countdown stop <name>
+/countdown start <name> [player]
+/countdown stop <name> [player]
 ```
+
+For `--scope player` countdowns the optional `player` argument selects whose copy to start or stop; see [Per-player countdowns](feature/player_countdowns.md).
 
 Start or stop a countdown by name. `duration` countdowns start automatically when created; use `manual` if you want to control the start time.
 

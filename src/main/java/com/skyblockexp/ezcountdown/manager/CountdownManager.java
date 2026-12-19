@@ -1,6 +1,7 @@
 package com.skyblockexp.ezcountdown.manager;
 
 import com.skyblockexp.ezcountdown.api.model.Countdown;
+import com.skyblockexp.ezcountdown.api.model.CountdownScope;
 import com.skyblockexp.ezcountdown.api.model.CountdownType;
 import com.skyblockexp.ezcountdown.manager.DisplayManager;
 import com.skyblockexp.ezcountdown.api.event.CountdownEndEvent;
@@ -42,6 +43,12 @@ public final class CountdownManager {
     private final DisplayManager displayManager;
     private final MessageManager messageManager;
     private final Map<String, Countdown> countdowns = new ConcurrentHashMap<>();
+    /**
+     * Live per-player copies of PLAYER-scope templates, keyed by normalized session name.
+     * Kept apart from {@link #countdowns} so they never show up in listings, are never saved
+     * and are not touched by {@link #load()} bookkeeping of configured countdowns.
+     */
+    private final Map<String, Countdown> playerSessions = new ConcurrentHashMap<>();
     private final Map<String, Instant> lastUpdate = new HashMap<>();
     private final LongAdder executedCount = new LongAdder();
     private final LocationManager locationManager;
@@ -80,6 +87,7 @@ public final class CountdownManager {
 
     public void load() {
         countdowns.clear();
+        playerSessions.clear();
         lastUpdate.clear();
         for (Countdown countdown : storage.loadCountdowns()) {
             countdowns.put(normalizeName(countdown.getName()), countdown);
@@ -175,6 +183,14 @@ public final class CountdownManager {
             if (registry.debug()) registry.plugin().getLogger().info("[debug] createCountdown: '" + countdown.getName() + "' already exists — skipped");
             return false;
         }
+        if (countdown.getScope() == CountdownScope.PLAYER) {
+            if (!CountdownScope.supportsPlayerScope(countdown.getType())) {
+                throw new IllegalArgumentException("PLAYER scope is only supported for DURATION and MANUAL countdowns.");
+            }
+            // Templates only describe the timer; players start their own copies.
+            countdown.setRunning(false);
+            countdown.setTargetInstant(null);
+        }
         countdowns.put(key, countdown);
         if (registry.debug()) registry.plugin().getLogger().info("[debug] createCountdown: '" + countdown.getName() + "' type=" + countdown.getType() + " running=" + countdown.isRunning() + " target=" + countdown.getTargetInstant());
         if (countdown.isRunning()) {
@@ -196,6 +212,7 @@ public final class CountdownManager {
         if (removed != null) {
             if (registry.debug()) registry.plugin().getLogger().info("[debug] deleteCountdown: '" + name + "'");
             displayManager.clearCountdown(removed);
+            clearSessionsOf(removed.getName());
             return true;
         }
         if (registry.debug()) registry.plugin().getLogger().info("[debug] deleteCountdown: '" + name + "' not found");
@@ -208,8 +225,39 @@ public final class CountdownManager {
      */
     public boolean updateCountdown(String name, Countdown updated) {
         String key = normalizeName(name);
-        if (!countdowns.containsKey(key)) return false;
+        Countdown previous = countdowns.get(key);
+        if (previous == null) return false;
+        // GUI/editor flows rebuild the countdown from a subset of fields. Scope and audience are
+        // not part of those constructors, so carry them over instead of silently resetting them.
+        if (previous != updated) {
+            updated.setScope(previous.getScope());
+            updated.setAudienceWorlds(previous.getAudienceWorlds());
+        }
         countdowns.put(key, updated);
+        return true;
+    }
+
+    /**
+     * Switch a countdown between GLOBAL and PLAYER scope. Moving to PLAYER stops any shared run
+     * (only DURATION/MANUAL qualify); moving to GLOBAL ends all running per-player copies.
+     *
+     * @return {@code false} if the countdown does not exist or its type does not support PLAYER scope
+     */
+    public boolean changeScope(String name, CountdownScope scope) {
+        Countdown countdown = countdowns.get(normalizeName(name));
+        if (countdown == null || scope == null) return false;
+        if (countdown.getScope() == scope) return true;
+        if (scope == CountdownScope.PLAYER) {
+            if (!CountdownScope.supportsPlayerScope(countdown.getType())) return false;
+            if (countdown.isRunning()) stopCountdown(name); // still GLOBAL here, so this is allowed
+            countdown.setRunning(false);
+            countdown.setTargetInstant(null);
+            countdown.setScope(CountdownScope.PLAYER);
+        } else {
+            clearSessionsOf(countdown.getName());
+            countdown.setScope(CountdownScope.GLOBAL);
+        }
+        try { save(); } catch (Exception ignored) {}
         return true;
     }
 
@@ -217,6 +265,11 @@ public final class CountdownManager {
         Countdown countdown = countdowns.get(normalizeName(name));
         if (countdown == null) {
             if (registry.debug()) registry.plugin().getLogger().info("[debug] startCountdown: '" + name + "' not found");
+            return false;
+        }
+        if (countdown.getScope() == CountdownScope.PLAYER) {
+            // Per-player countdowns are started with startForPlayer.
+            if (registry.debug()) registry.plugin().getLogger().info("[debug] startCountdown: '" + name + "' is PLAYER scope — use startForPlayer");
             return false;
         }
         if (countdown.isRunning()) {
@@ -247,6 +300,10 @@ public final class CountdownManager {
             if (registry.debug()) registry.plugin().getLogger().info("[debug] stopCountdown: '" + name + "' not found");
             return false;
         }
+        if (countdown.getScope() == CountdownScope.PLAYER) {
+            if (registry.debug()) registry.plugin().getLogger().info("[debug] stopCountdown: '" + name + "' is PLAYER scope — use stopForPlayer");
+            return false;
+        }
         if (!countdown.isRunning()) {
             if (registry.debug()) registry.plugin().getLogger().info("[debug] stopCountdown: '" + name + "' already stopped");
             return true;
@@ -264,6 +321,86 @@ public final class CountdownManager {
         displayManager.clearCountdown(countdown);
         try { save(); } catch (Exception ignored) {}
         return true;
+    }
+
+    /** Result of {@link #startForPlayer(String, Player)}. */
+    public enum PlayerStartResult { STARTED, MISSING, NOT_PLAYER_SCOPE, ALREADY_RUNNING }
+
+    /** Result of {@link #stopForPlayer(String, Player)}. */
+    public enum PlayerStopResult { STOPPED, MISSING, NOT_PLAYER_SCOPE, NOT_RUNNING }
+
+    private static String sessionName(String templateName, java.util.UUID player) {
+        return templateName + "@" + player;
+    }
+
+    /** @return the live per-player session of {@code templateName} for {@code player}, if running */
+    public Optional<Countdown> getPlayerSession(String templateName, java.util.UUID player) {
+        if (templateName == null || player == null) return Optional.empty();
+        return Optional.ofNullable(playerSessions.get(normalizeName(sessionName(normalizeName(templateName), player))));
+    }
+
+    /** @return number of currently running per-player copies of one template */
+    public int getPlayerSessionCount(String templateName) {
+        int n = 0;
+        for (Countdown session : playerSessions.values()) {
+            if (session.getTemplateName().equalsIgnoreCase(templateName)) n++;
+        }
+        return n;
+    }
+
+    /** @return number of currently running per-player sessions (all templates) */
+    public int getPlayerSessionCount() {
+        return playerSessions.size();
+    }
+
+    /**
+     * Start a personal copy of a PLAYER-scope countdown for {@code player}. Fires the usual
+     * start actions (message, sound, teleport, firework, event), restricted to that player.
+     */
+    public PlayerStartResult startForPlayer(String templateName, Player player) {
+        Countdown template = countdowns.get(normalizeName(templateName));
+        if (template == null) return PlayerStartResult.MISSING;
+        if (template.getScope() != CountdownScope.PLAYER) return PlayerStartResult.NOT_PLAYER_SCOPE;
+        String key = normalizeName(sessionName(template.getName(), player.getUniqueId()));
+        if (playerSessions.containsKey(key)) return PlayerStartResult.ALREADY_RUNNING;
+        Countdown session = template.createPlayerSession(sessionName(template.getName(), player.getUniqueId()), player.getUniqueId());
+        if (playerSessions.putIfAbsent(key, session) != null) return PlayerStartResult.ALREADY_RUNNING;
+        session.setRunning(true);
+        CountdownTypeHandler handler = registry.getHandler(session.getType());
+        if (handler != null) {
+            handler.onStart(session, Instant.now());
+        } else {
+            session.setTargetInstant(Instant.now().plusSeconds(session.getDurationSeconds()));
+        }
+        if (registry.debug()) registry.plugin().getLogger().info("[debug] startForPlayer: '" + template.getName() + "' for " + player.getName());
+        fireStart(session);
+        return PlayerStartResult.STARTED;
+    }
+
+    /** Stop (cancel) a player's personal copy without firing end actions. */
+    public PlayerStopResult stopForPlayer(String templateName, Player player) {
+        Countdown template = countdowns.get(normalizeName(templateName));
+        if (template == null) return PlayerStopResult.MISSING;
+        if (template.getScope() != CountdownScope.PLAYER) return PlayerStopResult.NOT_PLAYER_SCOPE;
+        Countdown session = playerSessions.remove(normalizeName(sessionName(template.getName(), player.getUniqueId())));
+        if (session == null) return PlayerStopResult.NOT_RUNNING;
+        session.setRunning(false);
+        displayManager.clearCountdown(session);
+        lastUpdate.remove(session.getName());
+        endingFlags.remove(normalizeName(session.getName()));
+        lastEndAt.remove(normalizeName(session.getName()));
+        return PlayerStopResult.STOPPED;
+    }
+
+    private void clearSessionsOf(String templateName) {
+        for (Countdown session : new java.util.ArrayList<>(playerSessions.values())) {
+            if (session.getTemplateName().equalsIgnoreCase(templateName)) {
+                playerSessions.remove(normalizeName(session.getName()));
+                session.setRunning(false);
+                displayManager.clearCountdown(session);
+                lastUpdate.remove(session.getName());
+            }
+        }
     }
 
     // Only call this after explicit config changes (create/delete/edit), not on runtime events
@@ -328,7 +465,13 @@ public final class CountdownManager {
         java.util.Map<Countdown, String> messages = new java.util.HashMap<>();
         java.util.Map<Countdown, Long> remainingMap = new java.util.HashMap<>();
 
-        for (Countdown countdown : countdowns.values()) {
+        java.util.List<Countdown> tickable = new java.util.ArrayList<>(countdowns.size() + playerSessions.size());
+        for (Countdown candidate : countdowns.values()) {
+            // PLAYER-scope templates never tick; only their per-player sessions do.
+            if (candidate.getScope() != CountdownScope.PLAYER) tickable.add(candidate);
+        }
+        tickable.addAll(playerSessions.values());
+        for (Countdown countdown : tickable) {
             if (!countdown.isRunning()) {
                 continue;
             }
@@ -394,9 +537,12 @@ public final class CountdownManager {
                             endHandler.ensureTarget(countdown, now);
                         } catch (Exception ignore) {}
                     }
-                    // If a handler scheduled a new *future* target, keep running.
+                    // If a handler scheduled a new *future* target, keep running. The target must
+                    // actually have changed: expiry is detected on whole seconds, so the old target
+                    // can still be up to 999 ms in the future when we get here, and treating that as
+                    // "rescheduled" made the end fire a second time once the debounce window passed.
                     Instant newTarget = countdown.getTargetInstant();
-                    if (newTarget != null && newTarget.isAfter(now) && countdown.isRunning()) {
+                    if (newTarget != null && !newTarget.equals(target) && newTarget.isAfter(now) && countdown.isRunning()) {
                         continue;
                     }
                     // Otherwise stop the countdown and clear displays to avoid repeated end events.
@@ -417,6 +563,8 @@ public final class CountdownManager {
                     // on end and are never saved to storage.
                     if (countdown.isEphemeral()) {
                         countdowns.remove(nameKey);
+                        playerSessions.remove(nameKey);
+                        lastUpdate.remove(countdown.getName());
                         // No save() needed — ephemeral countdowns are never persisted.
                     } else {
                         // Persist the stopped state so a reload/restart does not re-fire the end event.
@@ -444,7 +592,7 @@ public final class CountdownManager {
         TimeParts parts = TimeFormat.toParts(remaining);
         String formatted = TimeFormat.format(parts, timeFormatConfig);
         String message = countdown.getFormatMessage();
-        message = message.replace("{name}", countdown.getName())
+        message = message.replace("{name}", countdown.getTemplateName())
                 .replace("{days}", String.valueOf(parts.days()))
                 .replace("{hours}", String.valueOf(parts.hours()))
                 .replace("{minutes}", String.valueOf(parts.minutes()))
@@ -457,21 +605,21 @@ public final class CountdownManager {
         if (registry.debug()) registry.plugin().getLogger().info("[debug] fireStart: '" + countdown.getName() + "'");
         String message = countdown.getStartMessage();
         if (message != null && !message.isBlank()) {
-            displayManager.broadcastMessage(messageManager.formatWithPrefix(message,
-                    Map.of("name", countdown.getName())));
+            broadcastToAudience(countdown, messageManager.formatWithPrefix(message,
+                    Map.of("name", countdown.getTemplateName())));
         }
-        playConfiguredSound(countdown.getStartSound(), countdown.getName(), "start");
+        playConfiguredSound(countdown, countdown.getStartSound(), "start");
         // Teleport players if configured
         String teleportLocation = getTeleportLocation(countdown, "start");
         if (teleportLocation != null) {
             for (Player player : Bukkit.getOnlinePlayers()) {
-                locationManager.teleportPlayer(player, teleportLocation);
+                if (countdown.isVisibleTo(player)) locationManager.teleportPlayer(player, teleportLocation);
             }
         }
         // Firework show if configured
         fireworkShowManager.launchConfiguredShow(registry.plugin(), registry.scheduler(), countdown, "start");
-        // Discord webhook integration: send on countdown_start
-        sendDiscordWebhooks("countdown_start", countdown, null);
+        // Discord webhook integration: send on countdown_start (not for personal per-player timers)
+        if (countdown.getSessionPlayer() == null) sendDiscordWebhooks("countdown_start", countdown, null);
         try {
             Bukkit.getPluginManager().callEvent(new CountdownStartEvent(countdown));
         } catch (Exception ex) {
@@ -491,23 +639,23 @@ public final class CountdownManager {
         if (registry.debug()) registry.plugin().getLogger().info("[debug] fireEnd: '" + countdown.getName() + "'");
         String message = countdown.getEndMessage();
         if (message != null && !message.isBlank()) {
-            displayManager.broadcastMessage(messageManager.formatWithPrefix(message,
-                    Map.of("name", countdown.getName())));
+            broadcastToAudience(countdown, messageManager.formatWithPrefix(message,
+                    Map.of("name", countdown.getTemplateName())));
         }
-        playConfiguredSound(countdown.getEndSound(), countdown.getName(), "end");
+        playConfiguredSound(countdown, countdown.getEndSound(), "end");
         // Teleport players if configured
         String teleportLocation = getTeleportLocation(countdown, "end");
         if (teleportLocation != null) {
             for (Player player : Bukkit.getOnlinePlayers()) {
-                locationManager.teleportPlayer(player, teleportLocation);
+                if (countdown.isVisibleTo(player)) locationManager.teleportPlayer(player, teleportLocation);
             }
         }
         // Firework show if configured
         fireworkShowManager.launchConfiguredShow(registry.plugin(), registry.scheduler(), countdown, "end");
         executeEndCommands(countdown);
         executedCount.increment();
-        // Discord webhook integration: send on countdown_end
-        sendDiscordWebhooks("countdown_end", countdown, null);
+        // Discord webhook integration: send on countdown_end (not for personal per-player timers)
+        if (countdown.getSessionPlayer() == null) sendDiscordWebhooks("countdown_end", countdown, null);
         try {
             Bukkit.getPluginManager().callEvent(new CountdownEndEvent(countdown));
         } catch (Exception ex) {
@@ -542,7 +690,7 @@ public final class CountdownManager {
         try {
             org.bukkit.configuration.file.FileConfiguration config = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
                 new java.io.File(registry.plugin().getDataFolder(), "countdowns.yml"));
-            String path = "countdowns." + countdown.getName() + ".teleport." + phase;
+            String path = "countdowns." + countdown.getTemplateName() + ".teleport." + phase;
             if (config.contains(path)) {
                 return config.getString(path);
             }
@@ -623,7 +771,17 @@ public final class CountdownManager {
             if (command == null || command.isBlank()) {
                 continue;
             }
-            String resolved = command.replace("{name}", countdown.getName());
+            String resolved = command.replace("{name}", countdown.getTemplateName());
+            if (countdown.getSessionPlayer() != null) {
+                org.bukkit.OfflinePlayer owner = Bukkit.getOfflinePlayer(countdown.getSessionPlayer());
+                String playerName = owner == null ? null : owner.getName();
+                if (playerName == null) {
+                    registry.plugin().getLogger().warning("Skipping end command for countdown '" + countdown.getTemplateName()
+                            + "': player " + countdown.getSessionPlayer() + " has no known name.");
+                    continue;
+                }
+                resolved = resolved.replace("{player}", playerName);
+            }
             if (resolved.startsWith("/")) {
                 resolved = resolved.substring(1);
             }
@@ -636,7 +794,22 @@ public final class CountdownManager {
         }
     }
 
-    private void playConfiguredSound(String configuredSound, String countdownName, String phase) {
+    /**
+     * Send a start/end message to everyone who can see the countdown. Unrestricted countdowns
+     * keep the original broadcast-to-everyone behaviour.
+     */
+    private void broadcastToAudience(Countdown countdown, String message) {
+        if (!countdown.hasAudienceRestriction()) {
+            displayManager.broadcastMessage(message);
+            return;
+        }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (countdown.isVisibleTo(player)) player.sendMessage(message);
+        }
+    }
+
+    private void playConfiguredSound(Countdown countdown, String configuredSound, String phase) {
+        String countdownName = countdown.getTemplateName();
         if (configuredSound == null || configuredSound.isBlank()) {
             return;
         }
@@ -648,6 +821,7 @@ public final class CountdownManager {
             return;
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!countdown.isVisibleTo(player)) continue;
             try {
                 player.playSound(player.getLocation(), sound, 1.0f, 1.0f);
             } catch (Exception ignored) {

@@ -11,6 +11,8 @@ Found an issue or have a question? Please contact me through [URL='https://disco
 [*][B]Flexible displays[/B] - Show timers in action bar, boss bar, title, chat, or scoreboard. Make sure every player sees the excitement.
 [*][B]Start/end sounds[/B] - Configure optional [icode]sounds.start[/icode] and [icode]sounds.end[/icode] per countdown using Bukkit sound names.
 [*][B]Firework shows[/B] - Optional, configurable firework displays for celebration moments. ([COLOR=#ff0000]new[/COLOR])
+[*][B]Per-player countdowns[/B] - Every player starts and finishes their own timer ([icode]scope: PLAYER[/icode]). Ideal for cooldowns, kit timers and personal events. ([COLOR=#ff0000]new[/COLOR])
+[*][B]Audience scoping[/B] - Show a countdown only to players with a permission and/or in specific worlds. ([COLOR=#ff0000]new[/COLOR])
 [*][B]Permission control[/B] - Limit visibility or management to specific ranks. Keep control in the hands of your staff or VIPs.
 [*][B]PlaceholderAPI support[/B] - Use %ezcountdown_<name>_formatted% and time-part placeholders in any plugin or message.
 [*][B]Config-driven[/B] - Tune update intervals, messaging, and defaults in YAML. No coding required, just edit and reload.
@@ -19,6 +21,9 @@ Found an issue or have a question? Please contact me through [URL='https://disco
 [/LIST]
 
 [IMG]https://i.ibb.co/7tg3Tgz9/image.png[/IMG]
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/per-player-timer.jpg[/IMG]
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/world-scoped-bossbar.jpg[/IMG]
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/editor-scope-toggle.jpg[/IMG]
 [MEDIA=youtube]r12mMkx4F9U[/MEDIA]
 
 [SIZE=4][B]Quick Start[/B][/SIZE]
@@ -33,8 +38,8 @@ Found an issue or have a question? Please contact me through [URL='https://disco
 [table]
 [tr][th]Command[/th][th]Description[/th][th]Permission[/th][/tr]
 [tr][td]/countdown create <name> <date|duration|manual|recurring>[/td][td]Create a countdown.[/td][td]ezcountdown.admin[/td][/tr]
-[tr][td]/countdown start <name>[/td][td]Start a countdown.[/td][td]ezcountdown.admin[/td][/tr]
-[tr][td]/countdown stop <name>[/td][td]Stop a countdown.[/td][td]ezcountdown.admin[/td][/tr]
+[tr][td]/countdown start <name> [player][/td][td]Start a countdown (or a player's own copy of a per-player countdown).[/td][td]ezcountdown.admin / ezcountdown.player.start[/td][/tr]
+[tr][td]/countdown stop <name> [player][/td][td]Stop a countdown (or a player's own copy).[/td][td]ezcountdown.admin / ezcountdown.player.stop[/td][/tr]
 [tr][td]/countdown delete <name>[/td][td]Delete a countdown.[/td][td]ezcountdown.admin[/td][/tr]
 [tr][td]/countdown list[/td][td]List countdowns.[/td][td]ezcountdown.use[/td][/tr]
 [tr][td]/countdown info <name>[/td][td]Show countdown details.[/td][td]ezcountdown.use[/td][/tr]
@@ -104,6 +109,25 @@ Mix and match display types per countdown!
 [*]Configure fireworks and teleports in [icode]countdowns.yml[/icode] under [icode]teleport:[/icode] and [icode]firework:[/icode] sections.
 [/LIST]
 
+[SIZE=4][B]Per-player Countdowns & Audiences[/B][/SIZE]
+[CODE=yaml]
+countdowns:
+  personal_cooldown:
+    type: DURATION
+    scope: PLAYER
+    duration: 30s
+    commands:
+      end:
+        - "msg {player} Your cooldown is over!"
+  nether_event:
+    type: DURATION
+    duration: 10m
+    display:
+      visibility: "events.nether"
+      worlds: [world_nether]
+[/CODE]
+Players start their own copy with [icode]/countdown start personal_cooldown[/icode] (needs [icode]ezcountdown.player.start[/icode]).
+
 [SIZE=4][B]PlaceholderAPI[/B][/SIZE]
 [LIST]
 [*][icode]%ezcountdown_<name>_formatted%[/icode]
@@ -112,5 +136,43 @@ Mix and match display types per countdown!
 [*][icode]%ezcountdown_<name>_minutes%[/icode]
 [*][icode]%ezcountdown_<name>_seconds%[/icode]
 [/LIST]
+
+[SIZE=4][B]More plugins from EzPlugins[/B][/SIZE]
+EzCountdown is part of the [B]EzPlugins[/B] series: lightweight plugins for Paper, Spigot and Purpur (most with Folia support) that share the same style of configuration.
+
+[B]Economy & shops[/B]
+[LIST]
+[*][URL='https://modrinth.com/plugin/ezeconomy']EzEconomy[/URL] - Fast Vault economy provider (YML, MySQL, SQLite, MongoDB), multi-currency
+[*][URL='https://modrinth.com/plugin/ezshops']EzShops[/URL] - Shop menus with smart pricing and sign trading
+[*][URL='https://modrinth.com/plugin/ezauction']EzAuction[/URL] - Menu-first marketplace with listings and buy orders
+[*][URL='https://modrinth.com/plugin/eztax']EzTax[/URL] - Taxes, money sinks and inflation control
+[*][URL='https://modrinth.com/plugin/ezplugins-ezbounty']EzBounty[/URL] - Put money on players' heads
+[/LIST]
+
+[B]Events & world management[/B]
+[LIST]
+[*][URL='https://modrinth.com/plugin/ezseasons']EzSeasons[/URL] - Scheduled resets for your world and other plugins
+[*][URL='https://modrinth.com/plugin/ezclean']EzClean[/URL] - Recurring entity clears and lag prevention
+[*][URL='https://modrinth.com/plugin/ezflytime']EzFlyTime[/URL] - Sell flight time with vouchers, particles and a countdown boss bar
+[*][URL='https://modrinth.com/plugin/ezplugins-ezrtp']EzRTP[/URL] - Safe random teleport with biome filters, GUI world selection and cooldowns
+[/LIST]
+
+[B]Gameplay[/B]
+[LIST]
+[*][URL='https://modrinth.com/plugin/ezlifesteal']EzLifesteal[/URL] - Heart stealing with leaderboard and auto-ban
+[*][URL='https://modrinth.com/plugin/ezboost']EzBoost[/URL] - Token-based speed, movement and gameplay boosters
+[*][URL='https://modrinth.com/plugin/ezmine']EzMine[/URL] - Mining ranks, smarter ore drops and custom pickaxes
+[*][URL='https://modrinth.com/plugin/ez-skills']EzSkills[/URL] - Skill XP, leveling and timed abilities with a clean API
+[*][URL='https://modrinth.com/plugin/ezgenerators']EzGenerators[/URL] - Fast, upgradeable block generators
+[/LIST]
+
+[B]Utilities & security[/B]
+[LIST]
+[*][URL='https://modrinth.com/plugin/ezafk']EzAfk[/URL] - Lightweight AFK management for staff and players
+[*][URL='https://modrinth.com/plugin/ezplugins-ezauth']EzAuth[/URL] - Authentication with 2FA, syncs with XenForo, WordPress or Laravel
+[*][URL='https://modrinth.com/plugin/teams-api']Teams API[/URL] - Passive bridge plugin so team plugins can talk to each other
+[/LIST]
+
+See them all on the [URL='https://modrinth.com/user/Shadow48402']EzPlugins Modrinth profile[/URL] or in the [URL='https://modrinth.com/collection/Q98Ov6dA']EzPlugins collection[/URL]. Questions or ideas? Join the [URL='https://discord.gg/yWP95XfmBS']EzPlugins Discord[/URL].
 
 [CENTER][B]Boost your server’s engagement and sales, run flash sales and special events with EzCountdown![/B][/CENTER]

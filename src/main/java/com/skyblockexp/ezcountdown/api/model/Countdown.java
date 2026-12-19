@@ -40,7 +40,7 @@ public final class Countdown {
     private final int updateIntervalSeconds;
 
     /** Optional permission required to see this countdown; null/blank means public. */
-    private final String visibilityPermission;
+    private String visibilityPermission;
 
     /** Format string used to render the countdown's time (from messages.yml). */
     private final String formatMessage;
@@ -99,6 +99,21 @@ public final class Countdown {
      * the countdown is visible to all players (subject to {@link #visibilityPermission}).
      */
     private Set<UUID> targetPlayers = null;
+
+    /** Whether this countdown is shared (GLOBAL) or a per-player template (PLAYER). */
+    private CountdownScope scope = CountdownScope.GLOBAL;
+
+    /**
+     * Lower-case world names this countdown is restricted to. Empty means every world.
+     * A player is only shown the countdown while standing in one of these worlds.
+     */
+    private Set<String> audienceWorlds = new HashSet<>();
+
+    /** Set on per-player sessions: the owning player. {@code null} for normal countdowns. */
+    private UUID sessionPlayer = null;
+
+    /** Set on per-player sessions: the name of the PLAYER-scope template it was copied from. */
+    private String templateName = null;
 
     /**
      * Create a new Countdown instance.
@@ -270,6 +285,12 @@ public final class Countdown {
     /** @return visibility permission or null if public */
     public String getVisibilityPermission() { return visibilityPermission; }
 
+    /** Set the permission players need to see this countdown; null/blank/"all" removes the requirement. */
+    public void setVisibilityPermission(String permission) {
+        this.visibilityPermission = (permission == null || permission.isBlank() || "all".equalsIgnoreCase(permission.trim()))
+                ? null : permission.trim();
+    }
+
     /** @return raw format message (from messages.yml) */
     public String getFormatMessage() { return formatMessage; }
 
@@ -353,8 +374,79 @@ public final class Countdown {
                 && !targetPlayers.contains(player.getUniqueId())) {
             return false;
         }
+        if (!audienceWorlds.isEmpty()) {
+            org.bukkit.World world = player.getWorld();
+            if (world == null || !audienceWorlds.contains(world.getName().toLowerCase(java.util.Locale.ROOT))) {
+                return false;
+            }
+        }
         String perm = visibilityPermission;
         return perm == null || perm.isBlank() || player.hasPermission(perm);
+    }
+
+    /**
+     * @return {@code true} if any audience restriction (player set, world list or
+     *         permission) is configured, i.e. not every online player can see it
+     */
+    public boolean hasAudienceRestriction() {
+        return (targetPlayers != null && !targetPlayers.isEmpty())
+                || !audienceWorlds.isEmpty()
+                || (visibilityPermission != null && !visibilityPermission.isBlank());
+    }
+
+    /** @return the countdown's scope */
+    public CountdownScope getScope() { return scope; }
+
+    /** Set the scope. Callers must make sure the type supports it ({@link CountdownScope#supportsPlayerScope}). */
+    public void setScope(CountdownScope scope) {
+        this.scope = scope == null ? CountdownScope.GLOBAL : scope;
+    }
+
+    /** @return {@code true} for a PLAYER-scope template (never ticks by itself) */
+    public boolean isPlayerScoped() { return scope == CountdownScope.PLAYER && sessionPlayer == null; }
+
+    /** @return unmodifiable set of lower-case world names, empty when every world is allowed */
+    public Set<String> getAudienceWorlds() { return java.util.Collections.unmodifiableSet(audienceWorlds); }
+
+    /** Restrict display to the given worlds. {@code null}/empty clears the restriction. */
+    public void setAudienceWorlds(Collection<String> worlds) {
+        Set<String> next = new HashSet<>();
+        if (worlds != null) {
+            for (String w : worlds) {
+                if (w != null && !w.isBlank()) next.add(w.trim().toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+        this.audienceWorlds = next;
+    }
+
+    /** @return the owning player when this is a per-player session, otherwise {@code null} */
+    public UUID getSessionPlayer() { return sessionPlayer; }
+
+    /** @return the name shown to players: the template name for sessions, else {@link #getName()} */
+    public String getTemplateName() { return templateName != null ? templateName : name; }
+
+    /**
+     * Build a running-ready copy of this PLAYER-scope template for one player. The copy is
+     * ephemeral (never persisted), visible only to that player and carries the same
+     * messages, sounds, commands, displays, worlds and permission as the template.
+     *
+     * @param sessionName unique name for the session (used as display/boss bar key)
+     * @param player      owning player
+     */
+    public Countdown createPlayerSession(String sessionName, UUID player) {
+        Countdown copy = new Countdown(sessionName, type, displayTypes, updateIntervalSeconds,
+                visibilityPermission, formatMessage, startMessage, endMessage, endCommands, zoneId,
+                false, null, 0, false, null, MissedRunPolicy.SKIP, bossBarColor, bossBarStyle);
+        copy.startSound = startSound;
+        copy.endSound = endSound;
+        copy.durationSeconds = durationSeconds;
+        copy.audienceWorlds = new HashSet<>(audienceWorlds);
+        copy.scope = CountdownScope.PLAYER;
+        copy.sessionPlayer = Objects.requireNonNull(player, "player");
+        copy.templateName = name;
+        copy.ephemeral = true;
+        copy.targetPlayers = new HashSet<>(java.util.List.of(player));
+        return copy;
     }
 
     /** @return configured duration in seconds for duration/manual types */

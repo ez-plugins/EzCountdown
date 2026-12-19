@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-19
+
+### Added
+
+- **Per-player countdowns** - `scope: PLAYER` (`/countdown create <name> duration <time> --scope player`) turns a `DURATION` or `MANUAL` countdown into a template. Each player runs their own copy with `/countdown start <name> [player]` / `/countdown stop <name> [player]`; displays, sounds, start/end messages and teleports reach only that player, and `{player}` is available in end commands. New permissions `ezcountdown.player.start` / `ezcountdown.player.stop` (default `false`) let players manage their own copy.
+- **Per-player placeholders** - `%ezcountdown_<name>_...%` resolves the requesting player's own copy of a PLAYER-scope countdown (`0` when they have none running).
+- **World audience** - `display.worlds` (and `--world <name>` on create) shows a countdown only to players currently in the listed worlds. `--permission <node>` on create sets the existing `display.visibility` permission.
+- **Audience in `/countdown info` and the GUI editor** - info now lists scope, permission and worlds; the editor has new buttons for the visibility permission, audience worlds and the per-player scope toggle.
+- **Docs** - new [Per-player countdowns & audience](docs/feature/player_countdowns.md) page; README and listings now link the other EzPlugins.
+
+### Changed
+
+- Start/end messages, start/end sounds and teleports of a countdown with an audience restriction (permission, worlds or target players) now only reach players who can see it. Unrestricted countdowns behave as before.
+- Editor actions that rebuild a countdown (messages, display types, commands, auto-restart) now keep its scope and audience worlds.
+- Messages added in newer releases now fall back to the defaults bundled in the jar when an existing `messages.yml` does not contain them yet, instead of showing blank text. Your own wording is never overwritten.
+
+### Fixed
+
+- **End commands ran twice** - a countdown could fire its end commands, messages and sounds a second time one second after finishing, because expiry is detected on whole seconds and the old target was mistaken for a rescheduled run. Found while testing on Paper 26.4.1.
+- **Blank chat lines in the GUI editor and some commands** - the `gui.*` feedback messages and a few `commands.*` messages (`create.invalid-args`, `invalid-timezone`, `invalid-missed-run-policy`, `gui.*`, `location.no-permission`) were missing from `messages.yml`, so players saw an empty line. They are defined now, and a unit test fails if code references a message key that is not in the bundled `messages.yml`.
+- `/countdown info` no longer prints a misleading `Running: false` for per-player templates.
+
+### Screenshots
+
+- ![Per-player timer](docs/images/per-player-timer.jpg)
+- ![World-scoped boss bar](docs/images/world-scoped-bossbar.jpg)
+- ![GUI editor scope toggle](docs/images/editor-scope-toggle.jpg)
+
+### Tested on
+
+Paper 26.4.1 (Java 25): per-player start/stop, boss bar and action bar delivery, end commands with `{player}`, world and permission audience, and the new GUI editor buttons.
+
+### Known limitations
+
+- Per-player timers are not persisted; running copies are lost on restart or `/countdown reload`.
+
 ## [2.0.3] - 2026-12-14
 
 ### Changed

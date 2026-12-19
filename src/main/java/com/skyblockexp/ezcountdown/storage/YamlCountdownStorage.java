@@ -97,6 +97,12 @@ public final class YamlCountdownStorage implements CountdownStorage {
             } else {
                 section.set("display.visibility", countdown.getVisibilityPermission());
             }
+            if (!countdown.getAudienceWorlds().isEmpty()) {
+                section.set("display.worlds", new ArrayList<>(countdown.getAudienceWorlds()));
+            }
+            if (countdown.getScope() != com.skyblockexp.ezcountdown.api.model.CountdownScope.GLOBAL) {
+                section.set("scope", countdown.getScope().name());
+            }
             section.set("messages.format", countdown.getFormatMessage());
             section.set("messages.start", countdown.getStartMessage());
             section.set("messages.end", countdown.getEndMessage());
@@ -141,6 +147,30 @@ public final class YamlCountdownStorage implements CountdownStorage {
     }
 
     private Countdown parseCountdown(String name, ConfigurationSection section, List<String> displayEntries) {
+        Countdown countdown = parseBase(name, section, displayEntries);
+        if (countdown == null) return null;
+        // Audience + scope are type-independent, so they are applied here once for every handler.
+        countdown.setAudienceWorlds(section.getStringList("display.worlds"));
+        String scopeRaw = section.getString("scope", "GLOBAL");
+        com.skyblockexp.ezcountdown.api.model.CountdownScope scope;
+        try {
+            scope = com.skyblockexp.ezcountdown.api.model.CountdownScope.valueOf(scopeRaw.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Unknown scope '" + scopeRaw + "' (use GLOBAL or PLAYER).");
+        }
+        if (scope == com.skyblockexp.ezcountdown.api.model.CountdownScope.PLAYER) {
+            if (!com.skyblockexp.ezcountdown.api.model.CountdownScope.supportsPlayerScope(countdown.getType())) {
+                throw new IllegalArgumentException("scope PLAYER is only supported for DURATION and MANUAL countdowns.");
+            }
+            // A template never runs by itself; players start their own copies.
+            countdown.setRunning(false);
+            countdown.setTargetInstant(null);
+        }
+        countdown.setScope(scope);
+        return countdown;
+    }
+
+    private Countdown parseBase(String name, ConfigurationSection section, List<String> displayEntries) {
         CountdownType type = CountdownType.valueOf(section.getString("type", "FIXED_DATE").toUpperCase(Locale.ROOT));
         CountdownTypeHandler handler = handlers.get(type);
         if (handler != null) {

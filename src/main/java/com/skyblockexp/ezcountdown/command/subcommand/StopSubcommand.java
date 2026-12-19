@@ -23,15 +23,20 @@ public final class StopSubcommand implements Subcommand {
         MessageManager messageManager = registry.messages();
         CountdownManager manager = registry.countdowns();
 
-        if (!hasPermission(sender, registry.permissions().stop())) {
-            sender.sendMessage(messageManager.message("commands.stop.no-permission"));
-            return;
-        }
         if (args.length < 2) {
             sender.sendMessage(messageManager.message("commands.stop.usage"));
             return;
         }
         var opt = manager.getCountdown(args[1]);
+        boolean admin = hasPermission(sender, registry.permissions().stop());
+        if (opt.isPresent() && opt.get().getScope() == com.skyblockexp.ezcountdown.api.model.CountdownScope.PLAYER) {
+            stopPlayerScoped(sender, args, admin);
+            return;
+        }
+        if (!admin) {
+            sender.sendMessage(messageManager.message("commands.stop.no-permission"));
+            return;
+        }
         if (opt.isEmpty()) {
             sender.sendMessage(messageManager.message("commands.stop.missing", Map.of("name", args[1])));
             return;
@@ -47,6 +52,23 @@ public final class StopSubcommand implements Subcommand {
         }
     }
 
+    /** {@code /countdown stop <name> [player]} for PLAYER-scope countdowns (see StartSubcommand). */
+    private void stopPlayerScoped(CommandSender sender, String[] args, boolean admin) {
+        MessageManager messageManager = registry.messages();
+        org.bukkit.entity.Player target = PlayerTargets.resolve(sender, args, 2, admin, "ezcountdown.player.stop");
+        if (target == null) {
+            sender.sendMessage(PlayerTargets.failure(messageManager, sender, args, 2, admin, "ezcountdown.player.stop", "stop"));
+            return;
+        }
+        var result = registry.countdowns().stopForPlayer(args[1], target);
+        Map<String, String> ph = Map.of("name", args[1], "player", target.getName());
+        switch (result) {
+            case STOPPED -> sender.sendMessage(messageManager.message(target == sender ? "commands.stop.success" : "commands.stop.success-player", ph));
+            case NOT_RUNNING -> sender.sendMessage(messageManager.message("commands.stop.already-player", ph));
+            default -> sender.sendMessage(messageManager.message("commands.stop.missing", ph));
+        }
+    }
+
     private boolean hasPermission(CommandSender sender, String permission) {
         return permission == null || permission.isBlank() || sender.hasPermission(permission);
     }
@@ -59,6 +81,9 @@ public final class StopSubcommand implements Subcommand {
                     .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT)))
                     .sorted()
                     .toList();
+        }
+        if (args.length == 3) {
+            return PlayerTargets.tabComplete(args[2]);
         }
         return java.util.List.of();
     }

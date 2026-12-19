@@ -27,6 +27,9 @@ public class GuiActionRegistry {
     private final EditStartSoundAction editStartSoundAction;
     private final EditEndSoundAction editEndSoundAction;
     private final ToggleDisplayTypeAction toggleDisplayTypeAction;
+    private final EditVisibilityPermissionAction editVisibilityPermissionAction;
+    private final EditAudienceWorldsAction editAudienceWorldsAction;
+    private final ToggleScopeAction toggleScopeAction;
     private final CommandsEditorActions commandsEditorActions;
 
     public GuiActionRegistry(CountdownManager manager, MessageManager messageManager, ChatInputListener chatInputListener, Registry registry, EditorMenu editorMenu, DisplayEditor displayEditor, CommandsEditor commandsEditor) {
@@ -45,6 +48,9 @@ public class GuiActionRegistry {
         this.editStartSoundAction = new EditStartSoundAction(manager, messageManager, chatInputListener, registry);
         this.editEndSoundAction = new EditEndSoundAction(manager, messageManager, chatInputListener, registry);
         this.toggleDisplayTypeAction = new ToggleDisplayTypeAction(manager, messageManager, displayEditor);
+        this.editVisibilityPermissionAction = new EditVisibilityPermissionAction(manager, messageManager, chatInputListener, registry);
+        this.editAudienceWorldsAction = new EditAudienceWorldsAction(manager, messageManager, chatInputListener, registry);
+        this.toggleScopeAction = new ToggleScopeAction(manager, messageManager, editorMenu);
         this.commandsEditorActions = new CommandsEditorActions(manager, messageManager, chatInputListener, commandsEditor, registry);
     }
 
@@ -70,6 +76,9 @@ public class GuiActionRegistry {
             case 8 -> Optional.of(editEndMessageAction);
             case 9 -> Optional.of(editStartSoundAction);
             case 10 -> Optional.of(editEndSoundAction);
+            case 11 -> Optional.of(editVisibilityPermissionAction);
+            case 12 -> Optional.of(editAudienceWorldsAction);
+            case 13 -> Optional.of(toggleScopeAction);
             default -> Optional.empty();
         };
     }

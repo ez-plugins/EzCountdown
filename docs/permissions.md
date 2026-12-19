@@ -14,6 +14,8 @@ Use a permissions plugin (LuckPerms recommended) to assign these nodes to groups
 |---|---|---|
 | `ezcountdown.use` | `true` | View countdowns: `/countdown list`, `/countdown info` |
 | `ezcountdown.admin` | `op` | Full management: create, start, stop, delete, reload, GUI |
+| `ezcountdown.player.start` | `false` | Start your own copy of a per-player countdown (`/countdown start <name>`) |
+| `ezcountdown.player.stop` | `false` | Stop your own copy of a per-player countdown |
 | `ezcountdown.location.add` | `op` | Add named teleport locations with `/ezcd location add` |
 | `ezcountdown.location.delete` | `op` | Remove named teleport locations with `/ezcd location delete` |
 

@@ -6,7 +6,8 @@ countdowns:
   #   display:
   #     types: [ACTION_BAR, BOSS_BAR]
   #     update-interval: 1
-  #     visibility: "all"
+  #     visibility: "all"            # or a permission node players must have to see it
+  #     worlds: [world, world_nether]  # optional: only show it to players in these worlds
   #     # Boss bar appearance (optional)
   #     # color: one of the BarColor names (BLUE, RED, GREEN, YELLOW, PINK, PURPLE, WHITE)
   #     # style: one of the BarStyle names (SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12, SEGMENTED_20)
@@ -52,3 +53,16 @@ countdowns:
   #       count: 24
   #       interval: 40
   #       rows: 20
+
+  # Per-player countdown: every player starts and finishes their own copy.
+  # Only DURATION and MANUAL countdowns support scope PLAYER.
+  # Players start it with /countdown start <name> (needs ezcountdown.player.start).
+  # personal_cooldown:
+  #   type: DURATION
+  #   scope: PLAYER
+  #   duration: 30s
+  #   display:
+  #     types: [ACTION_BAR]
+  #   commands:
+  #     end:
+  #       - "msg {player} Your cooldown is over!"
