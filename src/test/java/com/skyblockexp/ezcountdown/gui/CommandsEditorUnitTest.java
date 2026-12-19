@@ -28,6 +28,13 @@ class CommandsEditorUnitTest {
         if (MockBukkit.isMocked()) {
             MockBukkit.unmock();
         }
+        // Mockito-based tests may leave a plain (non-MockBukkit) Server registered in Bukkit
+        try {
+            java.lang.reflect.Field f = org.bukkit.Bukkit.class.getDeclaredField("server");
+            f.setAccessible(true);
+            f.set(null, null);
+        } catch (ReflectiveOperationException ignored) {
+        }
         server = MockBukkit.mock();
     }
 
