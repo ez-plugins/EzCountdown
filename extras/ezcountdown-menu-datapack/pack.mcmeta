@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "EzCountdown: event hub button in the pause and Quick Actions menus",
+    "min_format": 88,
+    "max_format": 129
+  }
+}

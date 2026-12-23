@@ -72,7 +72,7 @@ public class ToggleRunningActionTest {
 
         Countdown durationCd = new Countdown("cd", CountdownType.MANUAL, EnumSet.noneOf(com.skyblockexp.ezcountdown.display.DisplayType.class), 1, null, "{name} {formatted}", "s", "e", List.of(), ZoneId.systemDefault());
         durationCd.setDurationSeconds(65);
-        when(messages.formatWithPrefix(contains("cd"), anyMap())).thenReturn("rendered-duration");
+        when(messages.formatWithPrefix(contains("Cd"), anyMap())).thenReturn("rendered-duration");
 
         ActionResult durationRes = preview.handle(mock(InventoryClickEvent.class), player, "cd", Optional.of(durationCd));
         assertTrue(durationRes.isHandled());

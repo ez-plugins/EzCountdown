@@ -16,6 +16,7 @@ A feature-rich countdown plugin for Paper/Spigot servers. Create countdowns for 
 
 - **Four countdown modes**  -  fixed date, duration, manual, and recurring (yearly or clock-aligned).
 - **Six display types**  -  action bar, boss bar, title, chat, scoreboard, and dialog (Paper 1.21.7+).
+- **Event hub**  -  players browse upcoming events with `/countdown events`, set reminders, and join at the location when one starts.
 - **Per-player countdowns**  -  every player starts and finishes their own timer (`scope: PLAYER`), perfect for cooldowns, kit timers and personal events.
 - **Audience scoping**  -  show any countdown only to players with a permission and/or in specific worlds.
 - **PlaceholderAPI support**  -  expose countdown values to scoreboards, holograms, and other plugins.

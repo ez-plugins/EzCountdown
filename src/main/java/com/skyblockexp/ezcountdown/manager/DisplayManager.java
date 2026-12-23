@@ -31,6 +31,11 @@ public final class DisplayManager {
     private int scoreboardRefreshTicks = 1;
     private long tickCount = 0;
     private volatile boolean debug = false;
+    private java.util.function.Consumer<java.util.UUID> onDialogShown = player -> {};
+
+    public void setOnDialogShown(java.util.function.Consumer<java.util.UUID> listener) {
+        this.onDialogShown = listener;
+    }
 
     public DisplayManager(com.skyblockexp.ezcountdown.config.ConfigService configService) {
         this.bossbarRefreshTicks = configService.loadBossbarRefreshTicks();
@@ -96,7 +101,10 @@ public final class DisplayManager {
         Validator.ValidationResult dialogValidation = new DialogDisplayValidator().validate();
         boolean dialogForce = overrides.getOrDefault(DisplayType.DIALOG, false);
         if (dialogValidation.isValid() || dialogForce) {
-            handlers.put(DisplayType.DIALOG, new DialogDisplay());
+            DialogDisplay dialog = new DialogDisplay(configService.loadDialogLive(),
+                    input -> configService.messages().formatWithPrefix(input, java.util.Map.of()));
+            dialog.setOnShow(player -> onDialogShown.accept(player));
+            handlers.put(DisplayType.DIALOG, dialog);
             if (!dialogValidation.isValid()) Bukkit.getLogger().info("EzCountdown: dialog display force-enabled via config.");
         } else {
             Bukkit.getLogger().warning("EzCountdown: dialog display disabled: " + dialogValidation.getMessage());
@@ -159,7 +167,9 @@ public final class DisplayManager {
             if (!hasBossbar && !hasScoreboard) continue;
 
             long rem = Math.max(0L, c.getTargetInstant().getEpochSecond() - now.getEpochSecond());
-            msgMap.put(c, lastMessageCache.getOrDefault(c.getName(), ""));
+            String cached = lastMessageCache.get(c.getName());
+            if (cached == null) continue; // nothing rendered yet; an empty line would blink
+            msgMap.put(c, cached);
             remMap.put(c, rem);
             if (hasBossbar) bossbarList.add(c);
             if (hasScoreboard) scoreboardList.add(c);
@@ -224,6 +234,16 @@ public final class DisplayManager {
             DisplayHandler h = handlers.get(type);
             if (h != null) h.clear(countdown);
         }
+    }
+
+    /** Another dialog is about to replace whatever countdown dialog this player has open. */
+    public void releaseDialog(java.util.UUID player) {
+        if (handlers.get(DisplayType.DIALOG) instanceof DialogDisplay dialog) dialog.release(player);
+    }
+
+    /** The player closed a countdown dialog. */
+    public void closeDialog(Player player) {
+        if (handlers.get(DisplayType.DIALOG) instanceof DialogDisplay dialog) dialog.close(player);
     }
 
     public void clearAll() {

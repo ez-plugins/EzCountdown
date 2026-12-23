@@ -144,3 +144,10 @@ See [Permissions](permissions) for recommended group assignments.
 - Test `commands_on_end` on a staging server first; they run as console with full permissions.
 - Use `manual` type for countdown events you want to arm in advance and trigger at the right moment.
 
+## Event hub
+
+- `/countdown events` - open the list of upcoming countdowns. Permission: `permissions.events` (default `ezcountdown.use`).
+- `/countdown remind <name> [always]` - turn a reminder on or off, for this run or every run. Same permission.
+- `/countdown eventlocation <set|clear> <name>` - set where players join an event. Permission: `permissions.events-admin` (default `ezcountdown.admin`).
+
+See [Event hub and reminders](feature/event_hub.md).

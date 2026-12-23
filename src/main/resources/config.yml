@@ -28,8 +28,61 @@ permissions:
   list: "ezcountdown.use"
   info: "ezcountdown.use"
   reload: "ezcountdown.admin"
+  # Open the event hub (/countdown events) and set reminders.
+  events: "ezcountdown.use"
+  # Set or remove an event's location (command and hub buttons).
+  events-admin: "ezcountdown.admin"
+
+# The event hub (/countdown events). Texts are in messages.yml.
+hub:
+  # auto: dialogs on Paper 1.21.7+, chat elsewhere. chat: always chat.
+  style: auto
+  # true: the open hub ticks once a second. A long list scrolls back to the top on each update.
+  live: false
+  # Group the list under "Happening now", "Today", "Coming up" and "Later" headers.
+  group-by-day: true
+  # Events within this many days are "Coming up"; the rest are "Later".
+  soon-days: 7
+  # Also list fixed-date and recurring countdowns that are not running.
+  show-scheduled: false
+  show-start-time: true
+  # Java date pattern, shown in the countdown's own time zone.
+  date-format: "EEE d MMM HH:mm z"
+  buttons:
+    refresh: true
+    remind: true
+    always-remind: true
+    join: true
+    set-location: true
+  # After a countdown with a location ends, players can join for this long.
+  # A countdown can override it with event.join-window.
+  join:
+    enabled: true
+    window: "5m"
+  # Commands from a countdown's event.rewards, once per player per run.
+  rewards:
+    enabled: true
+    # JOIN: pressing Join. ARRIVE: coming within "radius" blocks of the location.
+    on: [JOIN, ARRIVE]
+    radius: 10
+
+# "Remind me": players opt in from the event hub or with /countdown remind <name>.
+reminders:
+  enabled: true
+  # Opted-in players get a message when this much time is left, and again when the countdown ends.
+  at: ["10m", "1m"]
+  # Offer "Always remind me", which covers every run of a countdown.
+  allow-always: true
+  # Sound played with a reminder, for example "minecraft:block.note_block.pling". Empty for none.
+  sound: ""
+  # Also show reminders as a title on screen.
+  title: false
 
 display:
+  dialog:
+    # true: a DIALOG countdown ticks while the player keeps it open.
+    # false: it shows the time at the moment it opened.
+    live: false
   refresh:
     # How often the bossbar progress bar and title are refreshed, in ticks (20 ticks = 1 second).
     # Lower values produce smoother animation. Minimum is 1.

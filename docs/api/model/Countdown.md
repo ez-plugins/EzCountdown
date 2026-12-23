@@ -30,6 +30,9 @@ Important accessors and behavior:
  - `String getEndSound()` / `void setEndSound(String)` - optional Bukkit `Sound` enum name for end.
  - `List<String> getEndCommands()` - commands executed when countdown ends.
  - `ZoneId getZoneId()` - timezone used when resolving fixed/recurring dates.
+ - `String getDisplayName()` - name shown to players; the readable id when none is set.
+ - `String getConfiguredDisplayName()` / `void setDisplayName(String)` - the `display-name` as configured, `null` when unset.
+ - `EventSettings getEventSettings()` / `void setEventSettings(EventSettings)` - the `event` section; `EventSettings.NONE` when absent.
 
 Runtime fields (mutable):
 
@@ -37,6 +40,16 @@ Runtime fields (mutable):
  - `long getDurationSeconds()` / `void setDurationSeconds(long)` - duration for DURATION type.
  - `Instant getTargetInstant()` / `void setTargetInstant(Instant)` - resolved target for FIXED_DATE or recurring.
  - Recurring fields: `getRecurringMonth()`, `getRecurringDay()`, `getRecurringTime()`, and resolver `resolveNextRecurringTarget(Instant now)`.
+
+`EventSettings` is a record in the same package:
+
+ - `List<String> description()` - lines shown on the event's screen.
+ - `String location()` - saved location players can join at, or `null`.
+ - `Long joinWindowSeconds()` - join window, or `null` to use `hub.join.window`.
+ - `List<String> rewards()` - console commands run once per player per run.
+ - `boolean hidden()` - leaves the countdown out of the event hub.
+ - `String reminderSound()` - reminder sound, or `null` to use `reminders.sound`.
+ - `EventSettings withLocation(String)` - copy with another location.
 
 Notes
 

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:confirmation",
+  "title": "Events",
+  "external_title": "Upcoming events",
+  "body": {
+    "type": "minecraft:plain_message",
+    "contents": "See what is counting down on this server."
+  },
+  "pause": false,
+  "after_action": "none",
+  "yes": {
+    "label": "Show events",
+    "action": {
+      "type": "run_command",
+      "command": "countdown events"
+    }
+  },
+  "no": {
+    "label": "Close",
+    "action": {
+      "type": "run_command",
+      "command": "countdown events close"
+    }
+  }
+}

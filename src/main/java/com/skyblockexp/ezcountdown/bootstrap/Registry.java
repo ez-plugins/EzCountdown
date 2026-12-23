@@ -32,6 +32,8 @@ public final class Registry {
     private GuiManager guiManager;
     private EzCountdownPlaceholderExpansion placeholderExpansion;
     private EzCountdownApi api;
+    private com.skyblockexp.ezcountdown.reminder.ReminderService reminders;
+    private com.skyblockexp.ezcountdown.hub.HubService hub;
     private final SchedulerAdapter scheduler;
     private final Map<CountdownType, CountdownTypeHandler> handlers = new EnumMap<>(CountdownType.class);
     private volatile boolean debug = false;
@@ -65,6 +67,14 @@ public final class Registry {
     public void setPlaceholderExpansion(EzCountdownPlaceholderExpansion expansion) {
         this.placeholderExpansion = expansion;
     }
+
+    public void setReminders(com.skyblockexp.ezcountdown.reminder.ReminderService reminders) { this.reminders = reminders; }
+    public com.skyblockexp.ezcountdown.reminder.ReminderService reminders() { return reminders; }
+    private com.skyblockexp.ezcountdown.hub.LiveEvents liveEvents;
+    public void setLiveEvents(com.skyblockexp.ezcountdown.hub.LiveEvents liveEvents) { this.liveEvents = liveEvents; }
+    public com.skyblockexp.ezcountdown.hub.LiveEvents liveEvents() { return liveEvents; }
+    public void setHub(com.skyblockexp.ezcountdown.hub.HubService hub) { this.hub = hub; }
+    public com.skyblockexp.ezcountdown.hub.HubService hub() { return hub; }
 
     public void setApi(EzCountdownApi api) { this.api = api; }
     public EzCountdownApi api() { return api; }

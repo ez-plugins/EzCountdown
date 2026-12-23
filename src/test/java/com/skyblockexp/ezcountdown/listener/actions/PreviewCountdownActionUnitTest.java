@@ -55,7 +55,7 @@ public class PreviewCountdownActionUnitTest {
         MessageManager messages = mock(MessageManager.class);
         CountdownManager manager = mock(CountdownManager.class);
         when(manager.getTimeFormatConfig()).thenReturn(TimeFormat.FormatConfig.DEFAULT);
-        when(messages.formatWithPrefix(org.mockito.ArgumentMatchers.contains("cd"), anyMap())).thenReturn("rendered-target");
+        when(messages.formatWithPrefix(org.mockito.ArgumentMatchers.contains("Cd"), anyMap())).thenReturn("rendered-target");
 
         PreviewCountdownAction action = new PreviewCountdownAction(messages, manager);
         Countdown cd = new Countdown("cd", CountdownType.MANUAL, EnumSet.noneOf(com.skyblockexp.ezcountdown.display.DisplayType.class), 1, null, "{name} {formatted}", "s", "e", List.of(), ZoneId.systemDefault());

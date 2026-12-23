@@ -40,6 +40,7 @@ countdowns:
   #   teleport:
   #     start: spawn
   #     end: arena
+  #     only_reminded: false   # true: only players who chose "Remind me" are teleported at the end
   #   firework:
   #     start:
   #       location: spawn

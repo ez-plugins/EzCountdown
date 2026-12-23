@@ -213,6 +213,8 @@ public final class CountdownManager {
             if (registry.debug()) registry.plugin().getLogger().info("[debug] deleteCountdown: '" + name + "'");
             displayManager.clearCountdown(removed);
             clearSessionsOf(removed.getName());
+            if (registry.reminders() != null) registry.reminders().forget(removed.getName());
+            if (registry.liveEvents() != null) registry.liveEvents().forget(removed.getName());
             return true;
         }
         if (registry.debug()) registry.plugin().getLogger().info("[debug] deleteCountdown: '" + name + "' not found");
@@ -227,11 +229,13 @@ public final class CountdownManager {
         String key = normalizeName(name);
         Countdown previous = countdowns.get(key);
         if (previous == null) return false;
-        // GUI/editor flows rebuild the countdown from a subset of fields. Scope and audience are
-        // not part of those constructors, so carry them over instead of silently resetting them.
+        // GUI/editor flows rebuild the countdown from a subset of fields. Scope, audience and display
+        // name are not part of those constructors, so carry them over instead of silently resetting them.
         if (previous != updated) {
             updated.setScope(previous.getScope());
             updated.setAudienceWorlds(previous.getAudienceWorlds());
+            updated.setDisplayName(previous.getConfiguredDisplayName());
+            updated.setEventSettings(previous.getEventSettings());
         }
         countdowns.put(key, updated);
         return true;
@@ -592,7 +596,7 @@ public final class CountdownManager {
         TimeParts parts = TimeFormat.toParts(remaining);
         String formatted = TimeFormat.format(parts, timeFormatConfig);
         String message = countdown.getFormatMessage();
-        message = message.replace("{name}", countdown.getTemplateName())
+        message = message.replace("{name}", countdown.getDisplayName())
                 .replace("{days}", String.valueOf(parts.days()))
                 .replace("{hours}", String.valueOf(parts.hours()))
                 .replace("{minutes}", String.valueOf(parts.minutes()))
@@ -606,7 +610,7 @@ public final class CountdownManager {
         String message = countdown.getStartMessage();
         if (message != null && !message.isBlank()) {
             broadcastToAudience(countdown, messageManager.formatWithPrefix(message,
-                    Map.of("name", countdown.getTemplateName())));
+                    Map.of("name", countdown.getDisplayName())));
         }
         playConfiguredSound(countdown, countdown.getStartSound(), "start");
         // Teleport players if configured
@@ -640,14 +644,19 @@ public final class CountdownManager {
         String message = countdown.getEndMessage();
         if (message != null && !message.isBlank()) {
             broadcastToAudience(countdown, messageManager.formatWithPrefix(message,
-                    Map.of("name", countdown.getTemplateName())));
+                    Map.of("name", countdown.getDisplayName())));
         }
         playConfiguredSound(countdown, countdown.getEndSound(), "end");
         // Teleport players if configured
         String teleportLocation = getTeleportLocation(countdown, "end");
         if (teleportLocation != null) {
+            // Per-player timers have no opt-ins: their one player always gets teleported.
+            boolean remindedOnly = countdown.getSessionPlayer() == null
+                    && "true".equalsIgnoreCase(getTeleportLocation(countdown, "only_reminded"));
             for (Player player : Bukkit.getOnlinePlayers()) {
-                if (countdown.isVisibleTo(player)) locationManager.teleportPlayer(player, teleportLocation);
+                if (countdown.isVisibleTo(player) && (!remindedOnly || isReminded(countdown, player))) {
+                    locationManager.teleportPlayer(player, teleportLocation);
+                }
             }
         }
         // Firework show if configured
@@ -678,6 +687,11 @@ public final class CountdownManager {
     }
 
     
+
+    private boolean isReminded(Countdown countdown, Player player) {
+        return registry.reminders() != null
+                && registry.reminders().isOptedIn(countdown.getName(), player.getUniqueId());
+    }
 
     // Helper to get teleport location from countdown config (per countdown)
     private String getTeleportLocation(Countdown countdown, String phase) {
