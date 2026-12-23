@@ -115,6 +115,10 @@ public final class Countdown {
     /** Set on per-player sessions: the name of the PLAYER-scope template it was copied from. */
     private String templateName = null;
 
+    private String displayName = null;
+
+    private EventSettings eventSettings = EventSettings.NONE;
+
     /**
      * Create a new Countdown instance.
      *
@@ -433,6 +437,27 @@ public final class Countdown {
      * @param sessionName unique name for the session (used as display/boss bar key)
      * @param player      owning player
      */
+    /** @return the configured {@code display-name}, or a readable form of the id: {@code kit_cooldown} is "Kit cooldown" */
+    public String getDisplayName() {
+        if (displayName != null) return displayName;
+        String readable = getTemplateName().replace('_', ' ').replace('-', ' ').strip();
+        if (readable.isEmpty()) return getTemplateName();
+        return Character.toUpperCase(readable.charAt(0)) + readable.substring(1);
+    }
+
+    /** @return the {@code display-name} as configured, or null when none is set */
+    public String getConfiguredDisplayName() { return displayName; }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName == null || displayName.isBlank() ? null : displayName;
+    }
+
+    public EventSettings getEventSettings() { return eventSettings; }
+
+    public void setEventSettings(EventSettings settings) {
+        this.eventSettings = settings == null ? EventSettings.NONE : settings;
+    }
+
     public Countdown createPlayerSession(String sessionName, UUID player) {
         Countdown copy = new Countdown(sessionName, type, displayTypes, updateIntervalSeconds,
                 visibilityPermission, formatMessage, startMessage, endMessage, endCommands, zoneId,
@@ -444,6 +469,8 @@ public final class Countdown {
         copy.scope = CountdownScope.PLAYER;
         copy.sessionPlayer = Objects.requireNonNull(player, "player");
         copy.templateName = name;
+        copy.displayName = displayName;
+        copy.eventSettings = eventSettings;
         copy.ephemeral = true;
         copy.targetPlayers = new HashSet<>(java.util.List.of(player));
         return copy;

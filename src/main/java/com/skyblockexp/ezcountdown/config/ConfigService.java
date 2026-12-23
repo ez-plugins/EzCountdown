@@ -42,6 +42,11 @@ public final class ConfigService {
         return overrides;
     }
 
+    /** Whether DIALOG countdowns tick while open. */
+    public boolean loadDialogLive() {
+        return plugin.getConfig().getBoolean("display.dialog.live", false);
+    }
+
     public CountdownDefaults loadDefaults() {
         FileConfiguration config = plugin.getConfig();
         List<String> displayEntries = config.getStringList("defaults.display-types");

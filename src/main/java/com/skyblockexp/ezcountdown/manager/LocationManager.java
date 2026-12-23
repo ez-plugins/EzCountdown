@@ -57,6 +57,12 @@ public class LocationManager {
         return true;
     }
 
+    /** Adds the location, or moves it when the name already exists. */
+    public void setLocation(String name, Location location) {
+        locations.put(name, location);
+        saveLocations();
+    }
+
     public boolean deleteLocation(String name) {
         if (!locations.containsKey(name)) return false;
         locations.remove(name);

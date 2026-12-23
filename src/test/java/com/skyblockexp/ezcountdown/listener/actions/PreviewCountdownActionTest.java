@@ -47,7 +47,7 @@ public class PreviewCountdownActionTest {
 
         Countdown targetCd = new Countdown("cd", CountdownType.MANUAL, EnumSet.noneOf(com.skyblockexp.ezcountdown.display.DisplayType.class), 1, null, "{name} {formatted}", "s", "e", List.of(), ZoneId.systemDefault());
         targetCd.setTargetInstant(Instant.now().plusSeconds(30));
-        when(messages.formatWithPrefix(contains("cd"), anyMap())).thenReturn("rendered-target");
+        when(messages.formatWithPrefix(contains("Cd"), anyMap())).thenReturn("rendered-target");
 
         ActionResult targetRes = action.handle(mock(InventoryClickEvent.class), player, "cd", Optional.of(targetCd));
         assertTrue(targetRes.isHandled());

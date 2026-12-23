@@ -1,162 +1,104 @@
-# EzCountdown
+**Countdowns your players actually notice**: launches, drop parties, season resets, sales and cooldowns, shown on the boss bar, action bar, title, chat, scoreboard or a native dialog.
 
-**EzCountdown** is the ultimate custom countdown timer plugin for Minecraft servers. Whether you’re launching a new map, running a flash sale, or celebrating a special event, EzCountdown lets you create, manage, and display any countdown you want, your way.
+**Paper / Spigot 1.18+ · Java 17+ · PlaceholderAPI ready** · Dialog features need Paper 1.21.7+
 
-**Compatible with Paper/Spigot 1.18+ · Java 17+ · Action bar, boss bar, title, chat & scoreboard displays · PlaceholderAPI ready**
-
----
-
-## Why EzCountdown?
-
-- **Create any countdown** – Set up timers for launches, events, sales, or anything you can imagine. Fixed dates, durations, recurring, or manual, your choice.
-- **Flexible displays** – Show countdowns in the action bar, boss bar, title, chat, or scoreboard. Make your timers visible everywhere players look.
-- **Start/end sounds** – Configure optional `sounds.start` and `sounds.end` per countdown using Bukkit sound names.
- - **Easy configuration** – Define countdowns in YAML, customize messages, and reload instantly - no coding required.
- - **GUI sound editor** – Set or disable start/end sounds directly from the in-game editor with validation.
- - **Translation variables** – You can keep message text in `messages.yml` and reference it from `countdowns.yml` with the `{translate:key.path}` token. This lets you centralize translations and makes resetting `countdowns.yml` safe because messages are pulled from `messages.yml` at runtime.
-- **Per-player countdowns** – Every player starts and finishes their own timer (`scope: PLAYER`). Ideal for cooldowns, kit timers and personal events; `{player}` works in end commands.
-- **Audience scoping** – Show a countdown only to players with a permission and/or in specific worlds.
-- **Permission control** – Limit who can see or manage each countdown.
-- **PlaceholderAPI support** – Use countdown placeholders in any plugin or message.
-
-<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/r12mMkx4F9U" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+![Boss bar, scoreboard and action bar countdowns running together](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/displays.gif)
 
 ---
 
-## Example: Custom Countdown
+## Highlights
 
-Want a countdown for a special event? Just add it to `countdowns.yml`:
+- **Six displays, mix and match** them per countdown. Several action bar timers sit side by side instead of fighting for the line.
+- **Four countdown types**: fixed date, duration, manual and recurring (yearly or aligned to the clock).
+- **Event hub**: players see what is coming, get reminded and join with one click.
+- **Per-player timers** for cooldowns, kits and personal events.
+- **Commands, teleports, sounds and fireworks** when a countdown starts or ends.
+- **In-game editor** and YAML, with MiniMessage colors.
+
+## Finish with a bang
+
+![Title countdown from five to zero followed by fireworks](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/launch-countdown.gif)
+
+Big title countdowns, then fireworks, sounds, teleports and console commands the moment the timer hits zero.
+
+## Event hub
+
+![Joining a Treasure hunt from the event hub in the pause menu](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/event-hub.gif)
+
+`/countdown events` shows what is coming, grouped into **Happening now**, **Today**, **Coming up** and **Later**. On Paper 1.21.7+ it is a native dialog; elsewhere it is clickable chat. An optional data pack adds an **Upcoming events** button to the pause menu (shown above); download it from the [GitHub release](https://github.com/ez-plugins/EzCountdown/releases).
+
+- **Join**: when an event starts, players teleport to it with one click.
+- **Set the spot in game**: stand there and run `/countdown eventlocation set <name>`, or press **Set location here**.
+- **Rewards** for players who show up, once per run.
+- **Reminders** for one run or every run, with an optional sound and title.
+- **Your choice**: descriptions, start times, live updating, grouping and buttons are all configurable.
+
+```yaml
+countdowns:
+  treasure_hunt:
+    display-name: "Treasure hunt"
+    type: DURATION
+    duration: 1h
+    running: true
+    event:
+      description: ["<gray>Meet at the end of the path.</gray>"]
+      join-window: 10m
+      rewards: ["give {player} diamond 3"]
+```
+
+## Live dialog countdowns
+
+![A dialog counting down once a second](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/live-dialog.gif)
+
+Show a cooldown in a dialog. Set `display.dialog.live: true` in `config.yml` and it ticks while open; closing it keeps it closed.
+
+---
+
+## Quick start
+
+1. Drop the jar into `plugins/` and start the server.
+2. Add a countdown to `plugins/EzCountdown/countdowns.yml`:
 
 ````yaml
 countdowns:
-  event_launch:
-    type: FIXED_DATE
-    target: "2026-02-01 18:00"
-    running: true
-
+  drop_party:
+    display-name: "Drop party"
+    type: DURATION
+    duration: 30m
+    running: false
     display:
-      types:
-        - ACTION_BAR
-        - TITLE
-      update-interval: 1
-      visibility: "all"
-
+      types: [BOSS_BAR, ACTION_BAR]
     messages:
-      format: "<gold>Event Launch</gold> <gray>in</gray> <aqua>{formatted}</aqua>"
-      start: "<green>The event countdown has started!</green>"
-      end: "<gold>🎉 The event has begun! </gold>"
-
+      format: "<yellow>Drop party</yellow> <gray>in</gray> <white>{formatted}</white>"
+      end: "<gold>The drop party has started!</gold>"
     commands:
       end:
-        - "broadcast <gold>The event is live!</gold>"
-
-    zone: "UTC"
+        - "broadcast Head to the arena!"
+    firework:
+      end:
+        location: arena      # create it in game: /countdown location add arena
+        color: yellow
+        power: 1
+        count: 24
 ````
 
-**Tip:** Use `/countdown create <name> <date|duration|manual|recurring>` to make new countdowns in-game!
+3. Run `/countdown reload`, then `/countdown start drop_party`.
 
-![New year countdown](https://i.ibb.co/7tg3Tgz9/image.png)
-
-**New in 2.1.0 - per-player timers and audience scoping**
-
-![Per-player cooldown as boss bar and action bar](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/per-player-timer.jpg)
-![Boss bar shown only in the Nether](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/world-scoped-bossbar.jpg)
-![GUI editor with the per-player scope toggle](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/editor-scope-toggle.jpg)
-
----
-
-## Quick Start
-
-1. Drop `EzCountdown.jar` into your `plugins/` folder and start the server.
-2. Edit `plugins/EzCountdown/countdowns.yml` to define your custom countdowns.
-3. Use `/countdown list` to see active timers.
-4. Reload changes instantly with `/countdown reload`.
-
----
-
-## Commands & Permissions
-
-| Command | Description | Permission |
-| --- | --- | --- |
-| `/countdown create <name> <date\|duration\|manual\|recurring>` | Create a countdown. | `ezcountdown.admin` |
-| `/countdown start <name> [player]` | Start a countdown (or a player's own copy of a per-player countdown). | `ezcountdown.admin` (`ezcountdown.player.start` for your own copy) |
-| `/countdown stop <name> [player]` | Stop a countdown (or a player's own copy). | `ezcountdown.admin` (`ezcountdown.player.stop` for your own copy) |
-| `/countdown delete <name>` | Delete a countdown. | `ezcountdown.admin` |
-| `/countdown list` | List countdowns. | `ezcountdown.use` |
-| `/countdown info <name>` | Show countdown details. | `ezcountdown.use` |
-| `/countdown reload` | Reload configuration files. | `ezcountdown.admin` |
-
----
-
-## Countdown Types
-
-- **Fixed Date** – Counts down to a specific date/time.  
-  Example: `/countdown create launch 2026-02-01 18:00`
-- **Duration** – Runs for a set time (e.g., 2h).  
-  Example: `/countdown create sale duration 2h`
-- **Manual** – Timer starts only when triggered.  
-  Example: `/countdown create flashsale manual 15m`
-- **Recurring** – Repeats at set intervals (e.g., every week).  
-- **Recurring** – Repeats yearly on the same month/day/time.  
-  Example: `/countdown create festival recurring 12 31 23:59`
-
----
-
-## Display Types
-
-- **ACTION_BAR** – Subtle, always-on timer above the hotbar.
-- **BOSS_BAR** – Dramatic bar at the top of the screen.
-- **TITLE** – Large center-screen titles for big moments.
-- **CHAT** – Periodic chat messages.
-- **SCOREBOARD** – Sidebar timer for ongoing events.
-
-**Mix and match display types per countdown!**
-
----
-
-## Advanced Features
-
-- **Teleport players** at countdown start/end using named locations.
-- **Firework shows** for celebration moments.
-- **Custom messages and commands** for every countdown event.
-- **Per-player timers** with `scope: PLAYER`, shown only to the player who started them.
-- **World and permission audiences** via `display.worlds` and `display.visibility`.
-- **PlaceholderAPI** – Use `%ezcountdown_<name>_formatted%` and more in any plugin.
-
----
-
-## Locations & Fireworks
-
-- Set teleport locations: `/ezcd locations add <name>`
-- Configure fireworks and teleports in `countdowns.yml` under `teleport:` and `firework:` sections.
-
----
-
-## PlaceholderAPI
-
-Use these placeholders anywhere PlaceholderAPI is supported:
-
-- `%ezcountdown_<name>_formatted%`
-- `%ezcountdown_<name>_days%`
-- `%ezcountdown_<name>_hours%`
-- `%ezcountdown_<name>_minutes%`
-- `%ezcountdown_<name>_seconds%`
-
----
-
-## Per-player countdowns & audiences
+## Per-player timers and audiences
 
 ````yaml
 countdowns:
-  personal_cooldown:
+  kit_cooldown:
+    display-name: "Kit cooldown"
     type: DURATION
-    scope: PLAYER          # every player runs their own copy
-    duration: 30s
+    scope: PLAYER            # every player runs their own copy
+    duration: 45s
+    running: false
     display:
-      types: [ACTION_BAR, BOSS_BAR]
+      types: [ACTION_BAR, DIALOG]
     commands:
       end:
-        - "msg {player} Your cooldown is over!"
+        - "msg {player} Your kit is ready!"
 
   nether_event:
     type: DURATION
@@ -167,7 +109,45 @@ countdowns:
       worlds: [world_nether]        # only shown in these worlds
 ````
 
-Players start their own copy with `/countdown start personal_cooldown` (needs `ezcountdown.player.start`).
+Players start their own copy with `/countdown start kit_cooldown`. Grant them `ezcountdown.player.start`.
+
+![Per-player cooldown as boss bar and action bar](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/per-player-timer.jpg)
+![Boss bar shown only in the Nether](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/world-scoped-bossbar.jpg)
+
+## In-game editor
+
+![GUI editor with the per-player scope toggle](https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/editor-scope-toggle.jpg)
+
+## Commands and permissions
+
+| Command | What it does | Permission |
+| --- | --- | --- |
+| `/countdown create <name> <yyyy-MM-dd HH:mm>` | Count down to a date | `ezcountdown.admin` |
+| `/countdown create <name> duration\|manual <time>` | Run for a set time (manual waits for start) | `ezcountdown.admin` |
+| `/countdown create <name> recurring <month> <day> <HH:mm>` | Repeat every year | `ezcountdown.admin` |
+| `/countdown start\|stop <name> [player]` | Start or stop a countdown | `ezcountdown.admin` |
+| `/countdown delete <name>` | Delete a countdown | `ezcountdown.admin` |
+| `/countdown gui` | Open the in-game editor | `ezcountdown.admin` |
+| `/countdown events` | Browse upcoming events | `ezcountdown.use` |
+| `/countdown remind <name> [always]` | Toggle a reminder for yourself | `ezcountdown.use` |
+| `/countdown eventlocation <set\|clear> <name>` | Where players join an event | `ezcountdown.admin` |
+| `/countdown list, info <name>` | See what is configured | `ezcountdown.use` |
+| `/countdown location add\|delete <name>` | Manage teleport and firework spots | `ezcountdown.location.add / .delete` |
+| `/countdown reload` | Reload the config files | `ezcountdown.admin` |
+
+`ezcountdown.player.start` and `ezcountdown.player.stop` let players run their own copy of a per-player countdown.
+
+## Placeholders
+
+`%ezcountdown_<name>_formatted%`, `_days%`, `_hours%`, `_minutes%`, `_seconds%`
+
+## Video
+
+<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/r12mMkx4F9U" title="EzCountdown video" frameborder="0" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+
+## Help
+
+Questions or bugs: [EzPlugins Discord](https://discord.gg/yWP95XfmBS) · [GitHub](https://github.com/ez-plugins/EzCountdown)
 
 ---
 
@@ -207,7 +187,5 @@ EzCountdown is part of the **EzPlugins** series: lightweight plugins for Paper, 
 Browse the full series on the [EzPlugins Modrinth profile](https://modrinth.com/user/Shadow48402) or in the [EzPlugins collection](https://modrinth.com/collection/Q98Ov6dA). Questions or ideas? Join the [EzPlugins Discord](https://discord.gg/yWP95XfmBS).
 
 ---
-
-**Make your next event legendary, create custom countdowns for anything, anytime!**
 
 [![Try the other Minecraft plugins in the EzPlugins series](https://i.ibb.co/PzfjNjh0/ezplugins-try-other-plugins.png)](https://modrinth.com/collection/Q98Ov6dA)

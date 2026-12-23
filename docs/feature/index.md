@@ -29,6 +29,7 @@ Detailed documentation for each feature in EzCountdown.
 | Core (action bar, chat, title) | Paper/Spigot 1.18 |
 | Boss bar | Paper/Spigot 1.18 (Bukkit boss bar API, available since MC 1.9) |
 | Scoreboard | Paper/Spigot 1.18 |
+| [Event hub](event_hub.md) | `/countdown events` screen with reminders |
 | Dialog display | Paper 1.21.7+  -  gracefully skipped on older builds |
 | PlaceholderAPI | Any 1.18+ build with PlaceholderAPI installed |
 | Clock-aligned recurring | Paper/Spigot 1.18 |

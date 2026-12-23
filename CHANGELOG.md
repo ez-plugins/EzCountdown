@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-23
+
+### Added
+
+- **Display names** - optional `display-name` per countdown, shown to players in the hub, dialog, reminders and `{name}`. Without it the id is made readable (`kit_cooldown` is shown as "Kit cooldown").
+- **Event hub** - `/countdown events` lists the countdowns a player can see (a dialog on Paper 1.21.7+, clickable chat elsewhere), with per-player start/stop.
+- **Reminders** - "Remind me" in the hub or `/countdown remind <name>`; `reminders` section in `config.yml`; optional `teleport.only_reminded`.
+- **Event details** - `event` section per countdown: description, location, join window, rewards, reminder sound, hidden.
+- **Joining** - "Happening now" with a Join button, location set in game (`/countdown eventlocation` or the hub), rewards for showing up.
+- **Hub options** - `hub` section in `config.yml`: day grouping, scheduled events, live updating, chat or dialog, button switches.
+- **Always remind me**, plus optional reminder sound and title.
+- **Ticking dialog** - optional `display.dialog.live` in `config.yml`.
+- **Pause menu button** - optional data pack (Minecraft 1.21.9+), attached to the GitHub release as `ezcountdown-menu-datapack.zip`.
+
+### Changed
+
+- `{name}` in countdown messages now shows the display name ("Kit cooldown") instead of the id (`kit_cooldown`).
+- Several countdowns on the action bar are now shown side by side instead of replacing each other.
+- A `DIALOG` countdown opens once per run, showing the time at that moment, instead of being re-sent on every text change.
+
+### Fixed
+
+- **Flashing displays** - the dialog reopened every second (also after being closed), the scoreboard sidebar was rebuilt on every refresh, titles faded in again on every update, and two action bar countdowns alternated.
+- **Lost settings** - saving `countdowns.yml` deleted `teleport` and `firework` sections.
+
+### Tested on
+
+Paper 26.4.1: the event hub as a dialog and as chat, the pause menu button, joining with a reward, setting an event location in game, and the ticking dialog.
+
+### Known limitations
+
+- Reminder sounds and titles, rewards on arrival and scheduled events in the hub are not yet tested in game; Spigot, Folia and older versions are not tested either.
+- Per-player timers are not persisted; running copies are lost on restart or `/countdown reload`.
+
 ## [2.1.0] - 2026-12-19
 
 ### Added

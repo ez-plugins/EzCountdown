@@ -83,6 +83,9 @@ jobs:
       - name: Build
         run: mvn -B -ntp -DskipTests package
 
+      - name: Package the menu data pack
+        run: (cd extras/ezcountdown-menu-datapack && zip -qr ../../target/ezcountdown-menu-datapack.zip pack.mcmeta data)
+
       # ──────────────────────────────────────────────────────────────────────
       #  5. EXTRACT CHANGELOG
       #
@@ -120,7 +123,8 @@ jobs:
           gh release create "${{ steps.meta.outputs.ref }}" \
             --title "EzCountdown ${{ steps.meta.outputs.version }}" \
             --notes-file release-notes.md \
-            "target/EzCountdown-${{ steps.meta.outputs.version }}.jar"
+            "target/EzCountdown-${{ steps.meta.outputs.version }}.jar" \
+            "target/ezcountdown-menu-datapack.zip"
 
       # ──────────────────────────────────────────────────────────────────────
       #  7. MODRINTH RELEASE

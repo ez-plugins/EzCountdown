@@ -2,6 +2,7 @@ package com.skyblockexp.ezcountdown.storage;
 
 import com.skyblockexp.ezcountdown.api.model.Countdown;
 import com.skyblockexp.ezcountdown.api.model.CountdownType;
+import com.skyblockexp.ezcountdown.api.model.EventSettings;
 import com.skyblockexp.ezcountdown.display.DisplayType;
 import com.skyblockexp.ezcountdown.manager.CountdownDefaults;
 import com.skyblockexp.ezcountdown.type.CountdownTypeHandler;
@@ -84,11 +85,15 @@ public final class YamlCountdownStorage implements CountdownStorage {
     public void saveCountdowns(Collection<Countdown> countdowns) {
         FileConfiguration config = new YamlConfiguration();
         ConfigurationSection root = config.createSection("countdowns");
+        FileConfiguration previous = storageFile.exists() ? YamlConfiguration.loadConfiguration(storageFile) : null;
         for (Countdown countdown : countdowns) {
             // Ephemeral countdowns (created via sendNotification) are never persisted.
             if (countdown.isEphemeral()) continue;
             ConfigurationSection section = root.createSection(countdown.getName());
             section.set("type", countdown.getType().name());
+            keepHandEditedSections(previous, countdown.getName(), section);
+            if (countdown.getConfiguredDisplayName() != null) section.set("display-name", countdown.getConfiguredDisplayName());
+            saveEvent(countdown.getEventSettings(), section);
             section.set("running", countdown.isRunning());
             section.set("display.types", countdown.getDisplayTypes().stream().map(Enum::name).toList());
             section.set("display.update-interval", countdown.getUpdateIntervalSeconds());
@@ -151,6 +156,8 @@ public final class YamlCountdownStorage implements CountdownStorage {
         if (countdown == null) return null;
         // Audience + scope are type-independent, so they are applied here once for every handler.
         countdown.setAudienceWorlds(section.getStringList("display.worlds"));
+        countdown.setDisplayName(section.getString("display-name"));
+        countdown.setEventSettings(parseEvent(name, section.getConfigurationSection("event")));
         String scopeRaw = section.getString("scope", "GLOBAL");
         com.skyblockexp.ezcountdown.api.model.CountdownScope scope;
         try {
@@ -168,6 +175,31 @@ public final class YamlCountdownStorage implements CountdownStorage {
         }
         countdown.setScope(scope);
         return countdown;
+    }
+
+    private EventSettings parseEvent(String name, ConfigurationSection event) {
+        if (event == null) return EventSettings.NONE;
+        Long window = null;
+        if (event.isSet("join-window")) {
+            try {
+                window = DurationParser.parseToSeconds(event.getString("join-window"));
+            } catch (IllegalArgumentException ex) {
+                logger.warning("Invalid event.join-window for countdown '" + name + "', using hub.join.window.");
+            }
+        }
+        List<String> description = event.isList("description") ? event.getStringList("description")
+                : event.isSet("description") ? List.of(event.getString("description")) : List.of();
+        return new EventSettings(description, event.getString("location"), window,
+                event.getStringList("rewards"), event.getBoolean("hidden", false), event.getString("reminder-sound"));
+    }
+
+    private static void saveEvent(EventSettings settings, ConfigurationSection section) {
+        if (!settings.description().isEmpty()) section.set("event.description", settings.description());
+        if (settings.location() != null) section.set("event.location", settings.location());
+        if (settings.joinWindowSeconds() != null) section.set("event.join-window", settings.joinWindowSeconds() + "s");
+        if (!settings.rewards().isEmpty()) section.set("event.rewards", settings.rewards());
+        if (settings.hidden()) section.set("event.hidden", true);
+        if (settings.reminderSound() != null) section.set("event.reminder-sound", settings.reminderSound());
     }
 
     private Countdown parseBase(String name, ConfigurationSection section, List<String> displayEntries) {
@@ -250,6 +282,21 @@ public final class YamlCountdownStorage implements CountdownStorage {
             if (countdown.getTargetInstant().isBefore(Instant.now())) countdown.setRunning(false);
         }
         return countdown;
+    }
+
+    /**
+     * {@code teleport} and {@code firework} are read straight from the file and are not part of the
+     * {@link Countdown} model, so rewriting the file from the model alone would delete them.
+     */
+    private static void keepHandEditedSections(FileConfiguration previous, String name, ConfigurationSection target) {
+        if (previous == null) return;
+        for (String key : List.of("teleport", "firework")) {
+            ConfigurationSection old = previous.getConfigurationSection("countdowns." + name + "." + key);
+            if (old == null) continue;
+            for (String path : old.getKeys(true)) {
+                if (!old.isConfigurationSection(path)) target.set(key + "." + path, old.get(path));
+            }
+        }
     }
 
     private EnumSet<DisplayType> parseDisplayTypes(List<String> entries) {

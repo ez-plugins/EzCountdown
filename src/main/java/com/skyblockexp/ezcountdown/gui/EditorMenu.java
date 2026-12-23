@@ -70,7 +70,7 @@ public final class EditorMenu {
         ItemStack format = new ItemStack(Material.PAPER);
         ItemMeta fm = format.getItemMeta();
         fm.setDisplayName(ChatColor.YELLOW + "Edit Format Message");
-        String resolvedFormat = messageManager.formatWithPrefix(countdown.getFormatMessage(), java.util.Map.of("name", countdown.getName()));
+        String resolvedFormat = messageManager.formatWithPrefix(countdown.getFormatMessage(), java.util.Map.of("name", countdown.getDisplayName()));
         fm.setLore(List.of(resolvedFormat == null ? "" : resolvedFormat));
         format.setItemMeta(fm);
         inv.setItem(4, format);
@@ -78,7 +78,7 @@ public final class EditorMenu {
         ItemStack start = new ItemStack(MaterialCompat.resolve("FIREWORK_ROCKET", "FIREWORK"));
         ItemMeta sm = start.getItemMeta();
         sm.setDisplayName(ChatColor.AQUA + "Edit Start Message");
-        String resolvedStart = messageManager.formatWithPrefix(countdown.getStartMessage(), java.util.Map.of("name", countdown.getName()));
+        String resolvedStart = messageManager.formatWithPrefix(countdown.getStartMessage(), java.util.Map.of("name", countdown.getDisplayName()));
         sm.setLore(List.of(resolvedStart == null ? "" : resolvedStart));
         start.setItemMeta(sm);
         inv.setItem(6, start);
@@ -102,7 +102,7 @@ public final class EditorMenu {
         ItemStack end = new ItemStack(MaterialCompat.resolve("BELL", "PAPER"));
         ItemMeta em = end.getItemMeta();
         em.setDisplayName(ChatColor.RED + "Edit End Message");
-        String resolvedEnd = messageManager.formatWithPrefix(countdown.getEndMessage(), java.util.Map.of("name", countdown.getName()));
+        String resolvedEnd = messageManager.formatWithPrefix(countdown.getEndMessage(), java.util.Map.of("name", countdown.getDisplayName()));
         em.setLore(List.of(resolvedEnd == null ? "" : resolvedEnd));
         end.setItemMeta(em);
         inv.setItem(8, end);

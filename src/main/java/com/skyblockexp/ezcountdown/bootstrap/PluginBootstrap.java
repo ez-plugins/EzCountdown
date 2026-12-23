@@ -100,6 +100,33 @@ public final class PluginBootstrap {
         long runningCount = countdownManager.getCountdowns().stream().filter(c -> c.isRunning()).count();
         plugin.getLogger().info("Loaded " + loadedCount + " countdown(s) (" + runningCount + " running).");
 
+        // Reminders and the event hub
+        com.skyblockexp.ezcountdown.reminder.ReminderService reminders = new com.skyblockexp.ezcountdown.reminder.ReminderService(
+                new File(plugin.getDataFolder(), "reminders.yml"), messageManager,
+                countdownManager::getTimeFormatConfig, plugin.getLogger());
+        reminders.configure(plugin.getConfig().getConfigurationSection("reminders"));
+        Bukkit.getPluginManager().registerEvents(reminders, plugin);
+        registry.setReminders(reminders);
+        com.skyblockexp.ezcountdown.hub.LiveEvents liveEvents = new com.skyblockexp.ezcountdown.hub.LiveEvents(
+                registry, new File(plugin.getDataFolder(), "events.yml"));
+        Bukkit.getPluginManager().registerEvents(liveEvents, plugin);
+        registry.setLiveEvents(liveEvents);
+        com.skyblockexp.ezcountdown.hub.HubService hub = new com.skyblockexp.ezcountdown.hub.HubService(registry, liveEvents);
+        registry.setHub(hub);
+        displayManager.setOnDialogShown(hub::release);
+        scheduler.runTaskTimer(() -> {
+            liveEvents.checkArrivals();
+            hub.tick();
+        }, 20L, 20L);
+
+        try {
+            Class.forName("io.papermc.paper.event.player.PlayerCustomClickEvent");
+            Bukkit.getPluginManager().registerEvents(
+                    new com.skyblockexp.ezcountdown.display.dialog.DialogListener(registry), plugin);
+        } catch (ClassNotFoundException ignored) {
+            // no dialog API on this server, so there are no dialogs to close
+        }
+
         // GUI and input handlers
         ChatInputListener chatInput = new ChatInputListener(plugin, scheduler);
         // register chat input listener
@@ -152,6 +179,12 @@ public final class PluginBootstrap {
                 }
 
                 try {
+                    reminders.configure(plugin.getConfig().getConfigurationSection("reminders"));
+                } catch (Exception ex) {
+                    plugin.getLogger().log(java.util.logging.Level.WARNING, "Failed to reload reminder settings", ex);
+                }
+
+                try {
                     registry.setDebug(configService.loadDebug());
                     displayManager.setDebug(registry.debug());
                 } catch (Exception ex) {
@@ -195,6 +228,10 @@ public final class PluginBootstrap {
             subs.put("info", new com.skyblockexp.ezcountdown.command.subcommand.InfoSubcommand(registry));
             subs.put("reload", new com.skyblockexp.ezcountdown.command.subcommand.ReloadSubcommand(registry, reloadAction));
             subs.put("location", new com.skyblockexp.ezcountdown.command.subcommand.LocationSubcommand(registry));
+
+            subs.put("events", new com.skyblockexp.ezcountdown.command.subcommand.EventsSubcommand(registry));
+            subs.put("eventlocation", new com.skyblockexp.ezcountdown.command.subcommand.EventLocationSubcommand(registry));
+            subs.put("remind", new com.skyblockexp.ezcountdown.command.subcommand.RemindSubcommand(registry));
 
             CountdownCommand executor = new CountdownCommand(registry, java.util.Map.copyOf(subs), reloadAction);
             command.setExecutor(executor);

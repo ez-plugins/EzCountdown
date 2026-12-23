@@ -22,6 +22,11 @@ commands:
     list: "<gray>/countdown list</gray>"
     info: "<gray>/countdown info <name></gray>"
     reload: "<gray>/countdown reload</gray>"
+    events: "<gray>/countdown events</gray>"
+    remind: "<gray>/countdown remind <name> [always]</gray>"
+    eventlocation: "<gray>/countdown eventlocation <set|clear> <name></gray>"
+  eventlocation:
+    usage: "{prefix}<yellow>Usage:</yellow> <gray>/countdown eventlocation <set|clear> <name></gray>"
   create:
     no-permission: "{prefix}<red>You do not have permission to create countdowns.</red>"
     usage: "{prefix}<yellow>Usage:</yellow> <gray>/countdown create <name> <date|duration|manual|recurring></gray>"
@@ -84,6 +89,8 @@ commands:
     scope-player: "<gray>Scope:</gray> <white>PLAYER</white> <gray>(each player runs their own, {active} running now)</gray>"
     permission: "<gray>Visible with permission:</gray> <white>{permission}</white>"
     worlds: "<gray>Visible in worlds:</gray> <white>{worlds}</white>"
+  remind:
+    usage: "{prefix}<yellow>Usage:</yellow> <gray>/countdown remind <name></gray>"
   gui:
     no-permission: "{prefix}<red>You do not have permission to open the countdown GUI.</red>"
     only-players: "{prefix}<red>The countdown GUI can only be opened by players.</red>"
@@ -108,6 +115,62 @@ gui:
     edited: "{prefix}<green>Edited an end command of</green> <white>{name}</white><green>.</green>"
     moved: "{prefix}<green>Moved an end command of</green> <white>{name}</white><green>.</green>"
     removed: "{prefix}<green>Removed an end command from</green> <white>{name}</white><green>.</green>"
+
+# The event hub (/countdown events)
+hub:
+  title: "<gold>Upcoming events</gold>"
+  empty: "<gray>Nothing is counting down right now.</gray>"
+  snapshot: "<gray>Times are as of opening. Press Refresh to update.</gray>"
+  gone: "{prefix}<red>{name} is no longer available.</red>"
+  only-players: "{prefix}<red>Only players can use this command.</red>"
+  no-permission: "{prefix}<red>You do not have permission to view events.</red>"
+  row:
+    running: "<white>{name}</white> <gray>in</gray> <yellow>{time}</yellow>"
+    personal: "<white>{name}</white> <gray>(yours)</gray> <yellow>{time}</yellow>"
+    idle: "<white>{name}</white> <gray>- ready,</gray> <yellow>{time}</yellow>"
+    live: "<green>{name}</green> <gray>- happening now</gray>"
+    scheduled: "<white>{name}</white> <gray>in</gray> <yellow>{time}</yellow>"
+  # Headers in the list when hub.group-by-day is on
+  group:
+    now: "<green>- Happening now -</green>"
+    today: "<gold>- Today -</gold>"
+    soon: "<gold>- Coming up -</gold>"
+    later: "<gray>- Later -</gray>"
+    personal: "<aqua>- Your timers -</aqua>"
+  detail:
+    waiting: "<gray>Players waiting:</gray> <white>{count}</white>"
+    starts: "<gray>Starts:</gray> <white>{date}</white>"
+    location: "<gray>Location:</gray> <white>{world} {x}, {y}, {z}</white>"
+  location:
+    set: "{prefix}<green>Players now join</green> <white>{name}</white> <green>where you are standing.</green>"
+    cleared: "{prefix}<yellow>Removed the location of</yellow> <white>{name}</white><yellow>.</yellow>"
+  button:
+    refresh: "Refresh"
+    back: "Back"
+    close: "Close"
+    start: "<green>Start</green>"
+    stop: "<red>Stop</red>"
+    remind: "<green>Remind me</green>"
+    unremind: "<yellow>Stop reminding me</yellow>"
+    always: "<green>Always remind me</green>"
+    unalways: "<yellow>Stop always reminding me</yellow>"
+    join: "<green>Join</green>"
+    set-location: "<aqua>Set location here</aqua>"
+    clear-location: "<red>Remove location</red>"
+
+# "Remind me" messages
+reminders:
+  on: "{prefix}<green>You will be reminded about</green> <white>{name}</white><green>.</green>"
+  off: "{prefix}<yellow>Reminder for</yellow> <white>{name}</white> <yellow>removed.</yellow>"
+  soon: "{prefix}<white>{name}</white> <gray>starts in</gray> <yellow>{time}</yellow>"
+  now: "{prefix}<white>{name}</white> <green>is starting now!</green>"
+  always-on: "{prefix}<green>You will be reminded every time about</green> <white>{name}</white><green>.</green>"
+  always-off: "{prefix}<yellow>You are no longer always reminded about</yellow> <white>{name}</white><yellow>.</yellow>"
+  # Used when reminders.title is on in config.yml
+  soon-title: "<gold>{name}</gold>"
+  soon-subtitle: "<gray>starts in</gray> <yellow>{time}</yellow>"
+  now-title: "<gold>{name}</gold>"
+  now-subtitle: "<green>is starting now!</green>"
 
 # Example translations referenced from countdowns.yml with {translate:example.*}
 example:

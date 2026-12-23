@@ -5,14 +5,21 @@ EzCountdown provides configurable countdown timers for events, launches, and mai
 
 **Download:** [Modrinth](https://modrinth.com/plugin/ezcountdown) · [Hangar](https://hangar.papermc.io/EzPlugins/EzCountdown) · [GitHub Releases](https://github.com/ez-plugins/EzCountdown/releases) · **Support:** [EzPlugins Discord](https://discord.gg/yWP95XfmBS) · **More plugins:** [EzPlugins on Modrinth](https://modrinth.com/user/Shadow48402)
 
+![Boss bar, scoreboard and action bar countdowns running together](docs/images/displays.gif)
+
+| Title countdown and fireworks | Event hub | Live dialog |
+| --- | --- | --- |
+| ![Title countdown followed by fireworks](docs/images/launch-countdown.gif) | ![Joining an event from the event hub](docs/images/event-hub.gif) | ![Dialog counting down](docs/images/live-dialog.gif) |
+
 ## Features
 - Fixed date, duration, recurring, and manual countdown modes.
-- Display options: action bar, boss bar (1.9+), chat, title, and scoreboard.
+- Display options: action bar, boss bar (1.9+), chat, title, scoreboard, and dialog (Paper 1.21.7+).
 - Optional start/end sounds per countdown (`sounds.start`, `sounds.end`) using Bukkit `Sound` names.
 - PlaceholderAPI support for `%ezcountdown_<name>_days%`, `_hours`, `_minutes`, `_seconds`, and `_formatted`.
 - Customizable messages (messages.yml), permissions, and update intervals.
 - Run console commands when countdowns finish.
 - **Per-player countdowns** (`scope: PLAYER`): each player starts and finishes their own timer; `{player}` works in end commands.
+- **Event hub** (`/countdown events`): upcoming events grouped by day, with Join, reminders, rewards, in-game event locations and per-player start/stop ([docs](docs/feature/event_hub.md)).
 - **Audience scoping**: limit a countdown to a permission and/or specific worlds (`display.visibility`, `display.worlds`).
 - GUI editor support for start/end messages, display modes, end commands, and start/end sounds.
 - **Developer API**: send ephemeral one-shot notifications from your plugin without touching YAML (see [API overview](docs/api/README.md)).
@@ -41,11 +48,11 @@ You can configure recurring countdowns to align to real-world clock boundaries a
 ```
 # every 2 hours on the UTC clock: 00:00, 02:00, 04:00...
 my_recurring_countdown:
-	type: RECURRING
-	align_to_clock: true
-	align_interval: "2h"
-	timezone: "UTC"
-	missed_run_policy: SKIP
+  type: RECURRING
+  align_to_clock: true
+  align_interval: "2h"
+  timezone: "UTC"
+  missed_run_policy: SKIP
 ```
 
 Behavior:
@@ -98,13 +105,13 @@ Comprehensive documentation is available in the `docs/` folder. Quick links:
 
 You can configure a countdown to teleport all online players to a named location at the start or end:
 
-```
+```yaml
 countdowns:
-	my_event:
-		...
-		teleport:
-			start: spawn
-			end: arena
+  my_event:
+    # ...
+    teleport:
+      start: spawn
+      end: arena
 ```
 
 ## More plugins from EzPlugins

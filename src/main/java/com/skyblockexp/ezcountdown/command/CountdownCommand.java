@@ -69,6 +69,9 @@ public final class CountdownCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(registry.messages().message("commands.usage.list"));
         sender.sendMessage(registry.messages().message("commands.usage.info"));
         sender.sendMessage(registry.messages().message("commands.usage.reload"));
+        sender.sendMessage(registry.messages().message("commands.usage.events"));
+        sender.sendMessage(registry.messages().message("commands.usage.remind"));
+        sender.sendMessage(registry.messages().message("commands.usage.eventlocation"));
     }
 
     private boolean hasPermission(CommandSender sender, String permission) {

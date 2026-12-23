@@ -14,7 +14,7 @@ Shows countdown information as a Paper Dialog - a native GUI panel that appears 
 When to use
 
 - Use for servers running Paper 1.21.7+ where a clean, on-screen panel is preferred over hotbar or chat messages.
-- Good for infrequently-changing countdowns (e.g. a 24-hour event timer) because the dialog stays open until it is dismissed or the countdown ends - it does not flash or re-open on every tick.
+- Opens once per run for each player and shows the time at that moment; it does not tick. Use the boss bar or action bar for a live timer.
 
 How to enable
 
@@ -41,7 +41,7 @@ Compatibility & requirements
 
 No-flicker behaviour
 
-The handler tracks the last message sent to each player per countdown. A new dialog packet is only sent when the displayed text changes - the existing dialog is left on screen between ticks so there is no visual flicker.
+A client cannot update an open dialog without rebuilding it, so it is sent once per player per run. A player who closes it is not shown it again until the countdown next starts.
 
 When the countdown ends the dialog is automatically closed for all players who had it open.
 
@@ -62,3 +62,16 @@ Troubleshooting
 - If the dialog does not appear, confirm you are running Paper 1.21.7 or newer and check the startup log for the warning message above.
 - If only some players see the dialog, check the countdown's `display.visibility` permission - players who do not hold the permission will not receive the dialog.
 - Dialogs opened by this display are closed when the countdown ends or the plugin reloads. If a dialog appears stuck after a reload, the player can dismiss it using the **Close** button or the Escape key.
+
+## Ticking dialog
+
+By default the dialog shows the time at the moment it opened. To make it tick while open, set this
+in `config.yml`:
+
+    display:
+      dialog:
+        live: true
+
+Closing it (Close or Escape) stops the updates for that run, and takes as long as the player's ping.
+Opening an inventory or dying also stops them. A dialog opened by another plugin cannot be detected
+and would be replaced on the next update.

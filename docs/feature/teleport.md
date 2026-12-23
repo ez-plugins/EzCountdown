@@ -28,6 +28,10 @@ Managing locations
 - Remove a location: `/ezcd location delete <name>` (permission `ezcountdown.location.delete`).
 - Locations are persisted to `locations.yml` in the plugin data folder.
 
+Joining an event instead
+- `teleport.end` moves players automatically. To let them choose, set `event.location` and leave `teleport.end` out: the [event hub](event_hub.md) then shows a **Join** button for a while after the countdown ends.
+- `/countdown eventlocation set <countdown>` saves where you stand as `event_<countdown>` and links it to that countdown. `/countdown eventlocation clear <countdown>` unlinks it, and deletes the saved location only if it has that name.
+
 Permissions
  - `ezcountdown.location.add` - allow adding locations.
  - `ezcountdown.location.delete` - allow deleting locations.

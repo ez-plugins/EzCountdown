@@ -32,7 +32,7 @@ public class PreviewCountdownAction implements GuiAction {
         var parts = TimeFormat.toParts(remaining);
         String formatted = TimeFormat.format(parts, countdownManager.getTimeFormatConfig());
         String message = cd.getFormatMessage()
-                .replace("{name}", cd.getName())
+                .replace("{name}", cd.getDisplayName())
                 .replace("{days}", String.valueOf(parts.days()))
                 .replace("{hours}", String.valueOf(parts.hours()))
                 .replace("{minutes}", String.valueOf(parts.minutes()))

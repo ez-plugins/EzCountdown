@@ -16,6 +16,8 @@ Configuration files live in `plugins/EzCountdown/` and are reloaded with `/count
 | `messages.yml` | All user-facing text; supports MiniMessage for colors and formatting |
 | `countdowns.yml` | Per-countdown definitions: type, date/duration, display types, messages, end commands, teleport |
 | `locations.yml` | Named teleport locations (world, x, y, z, yaw, pitch) |
+| `reminders.yml` | Written by the plugin: who asked to be reminded of which countdown |
+| `events.yml` | Written by the plugin: open join windows and who has already been rewarded |
 
 ---
 
@@ -27,6 +29,54 @@ Configuration files live in `plugins/EzCountdown/` and are reloaded with `/count
 | `default-displays` | Display types enabled by default for new countdowns (`actionbar`, `bossbar`, `chat`, `title`, `scoreboard`, `dialog`). |
 | `display-overrides.force-enable.<display>` | Force-enable a display type regardless of runtime support (use with caution). |
 | `placeholder-support` | Enable PlaceholderAPI integration. Requires [PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI) to be installed. |
+| `display.dialog.live` | `false` by default. `true` makes a `DIALOG` countdown tick while the player keeps it open. See [Dialog](feature/display/dialog.md). |
+
+---
+
+## Event hub and reminders
+
+Settings for [`/countdown events`](feature/event_hub.md). Texts are in the `hub` and `reminders` sections of `messages.yml`.
+
+| Key | Default | Description |
+|---|---|---|
+| `hub.style` | `auto` | `auto`: dialogs on Paper 1.21.7+, chat elsewhere. `chat`: always chat. |
+| `hub.live` | `false` | Tick the open hub once a second. A long list scrolls back to the top on each update. |
+| `hub.group-by-day` | `true` | Group the list under "Happening now", "Today", "Coming up" and "Later". |
+| `hub.soon-days` | `7` | Events within this many days are "Coming up"; the rest are "Later". |
+| `hub.show-scheduled` | `false` | Also list fixed-date and recurring countdowns that are not running. |
+| `hub.show-start-time` | `true` | Show the date and time of an event. |
+| `hub.date-format` | `"EEE d MMM HH:mm z"` | Java date pattern, in the countdown's own time zone. |
+| `hub.buttons.<name>` | `true` | Show or hide `refresh`, `remind`, `always-remind`, `join` and `set-location`. |
+| `hub.join.enabled` | `true` | Let players join a countdown's location after it ends. |
+| `hub.join.window` | `"5m"` | How long joining stays open. `event.join-window` overrides it. |
+| `hub.rewards.enabled` | `true` | Run `event.rewards`. |
+| `hub.rewards.on` | `[JOIN, ARRIVE]` | `JOIN`: pressing Join. `ARRIVE`: coming near the location. |
+| `hub.rewards.radius` | `10` | Distance in blocks that counts as arriving. |
+| `reminders.enabled` | `true` | Let players ask for reminders. |
+| `reminders.at` | `["10m", "1m"]` | Time left at which opted-in players get a message. They also get one at the end. |
+| `reminders.allow-always` | `true` | Offer "Always remind me", which covers every run. |
+| `reminders.sound` | `""` | Sound played with a reminder, for example `minecraft:block.note_block.pling`. |
+| `reminders.title` | `false` | Also show reminders as a title on screen. |
+| `permissions.events` | `ezcountdown.use` | Needed to open the hub and set reminders. |
+| `permissions.events-admin` | `ezcountdown.admin` | Needed to set or clear an event's location. |
+
+---
+
+## Display names and event details
+
+Set these per countdown in `countdowns.yml`. All are optional.
+
+| Key | Description |
+|---|---|
+| `display-name` | Name shown to players. Without it the id is made readable (`kit_cooldown` becomes "Kit cooldown"). |
+| `event.description` | Text on the event's screen; a line or a list of lines. |
+| `event.location` | Name of a saved location players can join at. |
+| `event.join-window` | How long players can join after the end, for example `10m`. |
+| `event.rewards` | Console commands run once per player per run. `{player}` is the player, `{name}` the countdown id. |
+| `event.reminder-sound` | Replaces `reminders.sound` for this countdown. |
+| `event.hidden` | `true` leaves the countdown out of the hub. |
+
+Joining and rewards need `event.location`. See [Event hub and reminders](feature/event_hub.md).
 
 ---
 
@@ -215,4 +265,4 @@ countdowns:
 - Back up `countdowns.yml` before large edits  -  a YAML syntax error will prevent the file from loading.
 - Use `messages.yml` to centralize all player-visible text; test MiniMessage formatting on a staging server.
 - Use `display-overrides.force-enable` only when you understand the compatibility risks. The plugin already includes runtime fallbacks for most display types.
-- `commands_on_end` run as console with full operator permissions  -  keep the list minimal and review it regularly.
+- `commands_on_end` and `event.rewards` run as console with full operator permissions  -  keep the list minimal and review it regularly.
