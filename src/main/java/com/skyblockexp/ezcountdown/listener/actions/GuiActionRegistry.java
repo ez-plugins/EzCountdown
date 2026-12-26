@@ -3,6 +3,7 @@ package com.skyblockexp.ezcountdown.listener.actions;
 import com.skyblockexp.ezcountdown.gui.CommandsEditor;
 import com.skyblockexp.ezcountdown.gui.DisplayEditor;
 import com.skyblockexp.ezcountdown.gui.EditorMenu;
+import com.skyblockexp.ezcountdown.gui.EventEditor;
 import com.skyblockexp.ezcountdown.manager.CountdownManager;
 import com.skyblockexp.ezcountdown.manager.MessageManager;
 import com.skyblockexp.ezcountdown.listener.ChatInputListener;
@@ -31,6 +32,8 @@ public class GuiActionRegistry {
     private final EditAudienceWorldsAction editAudienceWorldsAction;
     private final ToggleScopeAction toggleScopeAction;
     private final CommandsEditorActions commandsEditorActions;
+    private final EventEditor eventEditor = new EventEditor();
+    private final EventEditorActions eventEditorActions;
 
     public GuiActionRegistry(CountdownManager manager, MessageManager messageManager, ChatInputListener chatInputListener, Registry registry, EditorMenu editorMenu, DisplayEditor displayEditor, CommandsEditor commandsEditor) {
         this.openEditorAction = new OpenEditorAction(editorMenu);
@@ -52,6 +55,7 @@ public class GuiActionRegistry {
         this.editAudienceWorldsAction = new EditAudienceWorldsAction(manager, messageManager, chatInputListener, registry);
         this.toggleScopeAction = new ToggleScopeAction(manager, messageManager, editorMenu);
         this.commandsEditorActions = new CommandsEditorActions(manager, messageManager, chatInputListener, commandsEditor, registry);
+        this.eventEditorActions = new EventEditorActions(manager, messageManager, chatInputListener, registry, editorMenu, eventEditor);
     }
 
     public Optional<GuiAction> forMainGuiClick(ClickType clickType) {
@@ -79,8 +83,16 @@ public class GuiActionRegistry {
             case 11 -> Optional.of(editVisibilityPermissionAction);
             case 12 -> Optional.of(editAudienceWorldsAction);
             case 13 -> Optional.of(toggleScopeAction);
+            case 14 -> Optional.of((event, player, cdName, countdown) -> {
+                countdown.ifPresent(cd -> eventEditor.open(player, cd));
+                return ActionResult.handled();
+            });
             default -> Optional.empty();
         };
+    }
+
+    public Optional<GuiAction> forEventEditor() {
+        return Optional.of(eventEditorActions);
     }
 
     public Optional<GuiAction> forDisplaySlot(int slot) {

@@ -25,7 +25,7 @@ public class GuiClickListenerUnitTest {
                 mock(ChatInputListener.class),
                 mock(com.skyblockexp.ezcountdown.manager.CountdownManager.class),
                 mock(com.skyblockexp.ezcountdown.manager.MessageManager.class),
-                mock(com.skyblockexp.ezcountdown.bootstrap.Registry.class)
+                adminRegistry()
         );
 
         InventoryClickEvent event = mock(InventoryClickEvent.class);
@@ -49,10 +49,11 @@ public class GuiClickListenerUnitTest {
                 mock(ChatInputListener.class),
                 manager,
                 messages,
-                mock(com.skyblockexp.ezcountdown.bootstrap.Registry.class)
+                adminRegistry()
         );
 
         Player player = mock(Player.class);
+        org.mockito.Mockito.when(player.hasPermission("ezcountdown.admin")).thenReturn(true);
         InventoryClickEvent event = mock(InventoryClickEvent.class);
         org.bukkit.inventory.InventoryView view = mock(org.bukkit.inventory.InventoryView.class);
         when(event.getView()).thenReturn(view);
@@ -76,7 +77,7 @@ public class GuiClickListenerUnitTest {
                 mock(ChatInputListener.class),
                 mock(com.skyblockexp.ezcountdown.manager.CountdownManager.class),
                 mock(com.skyblockexp.ezcountdown.manager.MessageManager.class),
-                mock(com.skyblockexp.ezcountdown.bootstrap.Registry.class)
+                adminRegistry()
         );
 
         InventoryClickEvent event = mock(InventoryClickEvent.class);
@@ -88,5 +89,13 @@ public class GuiClickListenerUnitTest {
         listener.onInventoryClick(event);
 
         verify(event, never()).setCancelled(true);
+    }
+
+    private static com.skyblockexp.ezcountdown.bootstrap.Registry adminRegistry() {
+        com.skyblockexp.ezcountdown.bootstrap.Registry registry = mock(com.skyblockexp.ezcountdown.bootstrap.Registry.class);
+        org.mockito.Mockito.when(registry.permissions()).thenReturn(new com.skyblockexp.ezcountdown.command.CountdownPermissions(
+                "ezcountdown.use", "ezcountdown.admin", "ezcountdown.admin", "ezcountdown.admin", "ezcountdown.admin",
+                "ezcountdown.use", "ezcountdown.use", "ezcountdown.admin"));
+        return registry;
     }
 }

@@ -11,6 +11,7 @@ public class ReloadDuplicationIntegrationTest extends MockBukkitTestBase {
     public void reloadDoesNotDuplicateRunningCountdowns() throws Exception {
         // manager is provided by MockBukkitTestBase.baseSetup
         var manager = registry.countdowns();
+        manager.deleteCountdown("new_year"); // shipped in the default countdowns.yml
         // Create a simple manual countdown that is running
         var countdown = new com.skyblockexp.ezcountdown.api.model.Countdown("dup-test", com.skyblockexp.ezcountdown.api.model.CountdownType.MANUAL,
                 java.util.EnumSet.of(com.skyblockexp.ezcountdown.display.DisplayType.ACTION_BAR), 1, null,

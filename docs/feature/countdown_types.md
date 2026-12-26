@@ -26,7 +26,7 @@ Use this when you have a specific calendar date/time to count down to.
 countdowns:
   new_year:
     type: FIXED_DATE
-    target: "2026-01-01 00:00"
+    target: "2027-01-01 00:00"
     running: true
 ```
 

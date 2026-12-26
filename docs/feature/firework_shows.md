@@ -20,7 +20,7 @@ The plugin historically supported a simple scalar schema. This is still supporte
 countdowns:
 	festival:
 		type: FIXED_DATE
-		target: "2026-12-31 23:50"
+		target: "2027-12-31 23:50"
 		firework:
 			start:
 				location: spawn
@@ -48,7 +48,7 @@ Example advanced phase using multiple effects (backward-compatible):
 countdowns:
 	festival:
 		type: FIXED_DATE
-		target: "2026-12-31 23:50"
+		target: "2027-12-31 23:50"
 		firework:
 			start:
 				location: spawn
@@ -127,3 +127,6 @@ Migration tip
 
 - Existing countdowns using the legacy simple keys will continue to work. To migrate to the advanced format, replace the legacy keys with an `effects` list (see example). The plugin will also synthesize an `effects` entry at runtime when only legacy keys are present.
 
+## The `spawn` location
+
+A show at `location: spawn` uses the main world's spawn point until you add your own with `/countdown location add spawn`.

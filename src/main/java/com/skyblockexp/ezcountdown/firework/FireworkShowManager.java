@@ -229,7 +229,11 @@ public class FireworkShowManager {
         try {
             File file = new File(plugin.getDataFolder(), "locations.yml");
             FileConfiguration config = YamlConfiguration.loadConfiguration(file);
-            if (!config.contains(name)) return null;
+            if (!config.contains(name)) {
+                // "spawn" works without setup: it falls back to the main world's spawn point.
+                return "spawn".equalsIgnoreCase(name) && !Bukkit.getWorlds().isEmpty()
+                        ? Bukkit.getWorlds().get(0).getSpawnLocation() : null;
+            }
             String worldName = config.getString(name + ".world");
             World world = Bukkit.getWorld(worldName);
             if (world == null) return null;

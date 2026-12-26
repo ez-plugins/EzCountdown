@@ -45,3 +45,14 @@ Troubleshooting
 Recommendation
 
 - Use `TITLE` for high-impact moments; include `CHAT` or `ACTION_BAR` as secondary displays for mixed-client environments.
+
+## Only show the title at the end
+
+A title that stays up for hours covers the screen. `display.title.from` shows it only once that much time or less is left. Combine it with a boss bar for the run-up:
+
+```yaml
+    display:
+      types: [BOSS_BAR, TITLE]
+      title:
+        from: "10s"
+```

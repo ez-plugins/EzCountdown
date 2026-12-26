@@ -24,6 +24,7 @@ public class TitleDisplay implements DisplayHandler {
     @Override
     public void display(Countdown countdown, String message, long remainingSeconds) {
         if (remainingSeconds <= 0L) return;
+        if (countdown.getTitleFromSeconds() > 0 && remainingSeconds > countdown.getTitleFromSeconds()) return;
         // Long enough to still be on screen when the next update arrives.
         int stay = Math.max(40, countdown.getUpdateIntervalSeconds() * 20 + 20);
         Set<UUID> seen = fadedIn.computeIfAbsent(countdown.getName(), k -> new HashSet<>());

@@ -54,7 +54,7 @@ lp group events permission set ezcountdown.location.delete true
 
 ## Security notes
 
-- `ezcountdown.admin` allows editing countdowns and running `commands_on_end` and `event.rewards` entries as console  -  do not grant this to untrusted groups.
-- Keep `commands_on_end` entries in `countdowns.yml` to a minimum and audit them regularly if staff members have write access to plugin configuration files.
+- `ezcountdown.admin` allows editing countdowns and running `commands.end` and `event.rewards` entries as console  -  do not grant this to untrusted groups.
+- Keep `commands.end` entries in `countdowns.yml` to a minimum and audit them regularly if staff members have write access to plugin configuration files.
 - Use groups and inheritance in your permissions plugin rather than assigning nodes directly to players.
 

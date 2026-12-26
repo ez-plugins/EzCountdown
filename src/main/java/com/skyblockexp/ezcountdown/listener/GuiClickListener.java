@@ -13,6 +13,7 @@ import com.skyblockexp.ezcountdown.listener.ChatInputListener;
 import com.skyblockexp.ezcountdown.gui.CommandsEditor;
 import com.skyblockexp.ezcountdown.gui.DisplayEditor;
 import com.skyblockexp.ezcountdown.gui.EditorMenu;
+import com.skyblockexp.ezcountdown.gui.EventEditor;
 import com.skyblockexp.ezcountdown.gui.MainGui;
 import com.skyblockexp.ezcountdown.bootstrap.Registry;
 import com.skyblockexp.ezcountdown.listener.actions.GuiActionRegistry;
@@ -62,6 +63,17 @@ public final class GuiClickListener implements Listener {
         if (event.getView() == null || event.getView().getTitle() == null) return;
         String title = event.getView().getTitle();
         if (!(event.getWhoClicked() instanceof Player player)) return;
+
+        // Every menu can change what runs on the server, so check each click, not only the command.
+        boolean ours = MainGui.getTitle().equals(title) || title.startsWith(EditorMenu.getPrefix())
+                || title.startsWith(DisplayEditor.getPrefix()) || title.startsWith(CommandsEditor.getPrefix())
+                || title.startsWith(EventEditor.getPrefix());
+        if (ours && !player.hasPermission(registry.permissions().create())) {
+            event.setCancelled(true);
+            player.sendMessage(messageManager.message("commands.gui.no-permission"));
+            player.closeInventory();
+            return;
+        }
 
         if (MainGui.getTitle().equals(title)) {
             event.setCancelled(true);
@@ -117,6 +129,15 @@ public final class GuiClickListener implements Listener {
                 if (res != null && res.isMutated()) manager.save();
                 if (res != null && res.isCloseInventory()) player.closeInventory();
             }
+            return;
+        }
+
+        if (title.startsWith(EventEditor.getPrefix())) {
+            event.setCancelled(true);
+            String cdName = title.substring(EventEditor.getPrefix().length());
+            Optional<Countdown> cd = manager.getCountdown(cdName);
+            if (cd.isEmpty()) return;
+            actionRegistry.forEventEditor().ifPresent(action -> action.handle(event, player, cdName, cd));
             return;
         }
 

@@ -4,7 +4,6 @@ import com.skyblockexp.ezcountdown.api.model.Countdown;
 import com.skyblockexp.ezcountdown.manager.CountdownManager;
 import com.skyblockexp.ezcountdown.manager.MessageManager;
 import com.skyblockexp.ezcountdown.listener.ChatInputListener;
-import com.skyblockexp.ezcountdown.util.CountdownCloner;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
@@ -61,8 +60,7 @@ public class EditStartCountdownTargetAction implements GuiAction {
                     target = null;
                 }
             }
-            com.skyblockexp.ezcountdown.api.model.Countdown newCd = new com.skyblockexp.ezcountdown.api.model.Countdown(cd.getName(), cd.getType(), cd.getDisplayTypes(), cd.getUpdateIntervalSeconds(), cd.getVisibilityPermission(), cd.getFormatMessage(), cd.getStartMessage(), cd.getEndMessage(), cd.getEndCommands(), cd.getZoneId(), cd.isAutoRestart(), target, cd.getRestartDelaySeconds());
-            CountdownCloner.copyRuntimeFields(cd, newCd);
+            com.skyblockexp.ezcountdown.api.model.Countdown newCd = com.skyblockexp.ezcountdown.util.CountdownCloner.rebuild(cd, cd.getDisplayTypes(), cd.getFormatMessage(), cd.getStartMessage(), cd.getEndMessage(), cd.getEndCommands(), cd.isAutoRestart(), target);
             if (manager.updateCountdown(cdName, newCd)) { manager.save(); player.sendMessage(messageManager.message("gui.edit.saved", java.util.Map.of("name", cdName))); registry.scheduler().runTask(() -> registry.gui().editorMenu().openEditor(player, newCd)); }
         }
     }

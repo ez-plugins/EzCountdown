@@ -10,7 +10,7 @@ EzCountdown provides an in-game GUI for managing countdowns, displays, and end c
 
 Opening the GUI
 
- - Use `/countdown gui` (player-only) - the permission to view/use the GUI is controlled via your permissions configuration (typically `ezcountdown.admin` or `commands.list` depending on setup).
+ - Use `/countdown gui` (player-only). Opening it and every click in it require the create permission (`permissions.create` in `config.yml`, default `ezcountdown.admin`).
 
  What you can do in the GUI
  
@@ -19,6 +19,7 @@ Opening the GUI
  - `Messages` - edit `messages.format`, `messages.start`, and `messages.end` templates with live preview.
  - `Sounds` - edit `sounds.start` and `sounds.end` using Bukkit `Sound` enum names. The editor validates values, supports `none` to disable either sound, and prints the full list of available sounds from your current server version before input.
  - `Commands Editor` - add, remove, or reorder `commands.end` to run console commands when a countdown completes.
+ - `Event Settings` - set the display name, description, join location, join window, rewards, reminder sound, and whether the countdown is hidden from the [events list](event_hub.md). Setting the location also needs `permissions.events-admin`.
 
 Behaviour & saving
 

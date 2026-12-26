@@ -166,6 +166,13 @@ public final class EditorMenu {
         scope.setItemMeta(scm);
         inv.setItem(13, scope);
 
+        ItemStack event = new ItemStack(MaterialCompat.resolve("CHEST", "CHEST"));
+        ItemMeta evm = event.getItemMeta();
+        evm.setDisplayName(ChatColor.LIGHT_PURPLE + "Event Settings");
+        evm.setLore(List.of(ChatColor.GRAY + "Name, description, location, rewards"));
+        event.setItemMeta(evm);
+        inv.setItem(14, event);
+
         player.openInventory(inv);
     }
 

@@ -19,7 +19,7 @@ public class EditorAnvilIntegrationTest extends MockBukkitTestBase {
         cd.setDurationSeconds(10);
         registry.countdowns().createCountdown(cd);
 
-        var player = addPlayer("anvil-player");
+        var player = addWithPermission("anvil-player", "ezcountdown.admin");
 
         // Open the editor directly
         registry.gui().editorMenu().openEditor(player, cd);

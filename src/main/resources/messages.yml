@@ -16,6 +16,7 @@ commands:
   usage:
     header: "{prefix}<white>Available commands:</white>"
     create: "<gray>/countdown create <name> <date|duration|manual|recurring></gray>"
+    preset: "<gray>/countdown preset <preset> [name] [duration]</gray>"
     start: "<gray>/countdown start <name> [player]</gray>"
     stop: "<gray>/countdown stop <name> [player]</gray>"
     delete: "<gray>/countdown delete <name></gray>"
@@ -25,6 +26,14 @@ commands:
     events: "<gray>/countdown events</gray>"
     remind: "<gray>/countdown remind <name> [always]</gray>"
     eventlocation: "<gray>/countdown eventlocation <set|clear> <name></gray>"
+  preset:
+    header: "{prefix}<white>Presets:</white> <gray>/countdown preset <preset> [name] [duration]</gray>"
+    entry: "<yellow>{preset}</yellow> <gray>{description}</gray>"
+    none: "{prefix}<red>There are no presets in presets.yml.</red>"
+    unknown: "{prefix}<red>Unknown preset</red> <white>{preset}</white><red>.</red>"
+    invalid: "{prefix}<red>Preset</red> <white>{preset}</white> <red>could not be used:</red> <white>{reason}</white>"
+    started: "{prefix}<green>Countdown</green> <white>{name}</white> <green>created and started.</green>"
+    ready: "{prefix}<green>Countdown</green> <white>{name}</white> <green>created. Run</green> <white>/countdown start {name}</white> <green>when ready.</green>"
   eventlocation:
     usage: "{prefix}<yellow>Usage:</yellow> <gray>/countdown eventlocation <set|clear> <name></gray>"
   create:

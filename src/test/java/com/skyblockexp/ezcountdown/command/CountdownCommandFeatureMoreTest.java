@@ -18,7 +18,7 @@ public class CountdownCommandFeatureMoreTest extends MockBukkitTestBase {
     @Test
     public void guiOnlyPlayersAndOpensForPlayerWithPermission() {
         assertTrue(server.dispatchCommand(server.getConsoleSender(), "ezcd gui"));
-        Player player = addPlayer("guiPlayer");
+        Player player = addOp("guiPlayer");
         assertTrue(server.dispatchCommand(player, "ezcd gui"));
         // verify opened inventory title and type
         // PlayerMock-specific assert is deprecated; verify by checking open inventory title via server API
