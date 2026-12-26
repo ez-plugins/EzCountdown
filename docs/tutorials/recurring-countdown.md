@@ -64,8 +64,9 @@ countdowns:
       format: "<gray>Next server reset in</gray> <white>{formatted}</white>"
       start: "<aqua>Server reset cycle started.</aqua>"
       end: "<red>Server reset in progress! Returning in 30 seconds...</red>"
-    commands_on_end:
-      - "broadcast Server reset complete!"
+    commands:
+      end:
+        - "broadcast Server reset complete!"
 ```
 
 ---

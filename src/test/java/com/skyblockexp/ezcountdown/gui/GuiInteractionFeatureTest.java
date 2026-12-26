@@ -19,7 +19,7 @@ public class GuiInteractionFeatureTest extends MockBukkitTestBase {
         registry.countdowns().createCountdown(cd);
 
         // add a player and open the main GUI
-        var player = addPlayer("gui-player");
+        var player = addWithPermission("gui-player", "ezcountdown.admin");
         registry.gui().openMain(player);
 
         // ensure the player's open inventory is the main GUI

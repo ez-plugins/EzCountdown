@@ -220,6 +220,7 @@ public final class PluginBootstrap {
             // instantiate subcommand implementations (scaffolding)
             java.util.Map<String, com.skyblockexp.ezcountdown.command.subcommand.Subcommand> subs = new java.util.HashMap<>();
             subs.put("create", new com.skyblockexp.ezcountdown.command.subcommand.CreateSubcommand(registry));
+            subs.put("preset", new com.skyblockexp.ezcountdown.command.subcommand.PresetSubcommand(registry));
             subs.put("start", new com.skyblockexp.ezcountdown.command.subcommand.StartSubcommand(registry));
             subs.put("stop", new com.skyblockexp.ezcountdown.command.subcommand.StopSubcommand(registry));
             subs.put("delete", new com.skyblockexp.ezcountdown.command.subcommand.DeleteSubcommand(registry));

@@ -136,6 +136,9 @@ public final class YamlCountdownStorage implements CountdownStorage {
                     }
                 }
             }
+            if (countdown.getTitleFromSeconds() > 0) {
+                section.set("display.title.from", countdown.getTitleFromSeconds() + "s");
+            }
             // Persist boss bar color/style for per-countdown customization
             try {
                 section.set("display.bossbar.color", countdown.getBossBarColor().name());
@@ -151,12 +154,24 @@ public final class YamlCountdownStorage implements CountdownStorage {
         }
     }
 
+    /** Parses one countdown section, for example a preset. */
+    public Countdown parse(String name, ConfigurationSection section) {
+        return parseCountdown(name, section, section.isSet("display.types") ? section.getStringList("display.types") : null);
+    }
+
     private Countdown parseCountdown(String name, ConfigurationSection section, List<String> displayEntries) {
         Countdown countdown = parseBase(name, section, displayEntries);
         if (countdown == null) return null;
         // Audience + scope are type-independent, so they are applied here once for every handler.
         countdown.setAudienceWorlds(section.getStringList("display.worlds"));
         countdown.setDisplayName(section.getString("display-name"));
+        if (section.isSet("display.title.from")) {
+            try {
+                countdown.setTitleFromSeconds(DurationParser.parseToSeconds(section.getString("display.title.from")));
+            } catch (IllegalArgumentException ex) {
+                logger.warning("Invalid display.title.from for countdown '" + name + "', showing the title for the whole run.");
+            }
+        }
         countdown.setEventSettings(parseEvent(name, section.getConfigurationSection("event")));
         String scopeRaw = section.getString("scope", "GLOBAL");
         com.skyblockexp.ezcountdown.api.model.CountdownScope scope;

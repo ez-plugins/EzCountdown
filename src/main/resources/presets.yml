@@ -1,0 +1,71 @@
+# Ready-made events for /countdown preset <preset> [name] [duration].
+# Each entry uses the same keys as a countdown in countdowns.yml. Edit them or add your own.
+# type: DURATION starts right away (unless defaults.start-on-create is false in config.yml).
+# type: MANUAL waits for /countdown start <name>.
+# Only DURATION and MANUAL work here. teleport and firework sections are not copied:
+# add those to the countdown in countdowns.yml after creating it.
+presets:
+  drop_party:
+    preset-description: "10 minute drop party with a boss bar"
+    type: DURATION
+    duration: "10m"
+    display-name: "<gold>Drop party</gold>"
+    display:
+      types: [ACTION_BAR, BOSS_BAR]
+      bossbar:
+        color: YELLOW
+        style: SOLID
+    messages:
+      format: "{prefix}<gold>{name}</gold> <gray>in</gray> <yellow>{formatted}</yellow>"
+      start: "{prefix}<gold>{name}</gold> <gray>has been announced!</gray>"
+      end: "{prefix}<green>{name} is starting now!</green>"
+    sounds:
+      end: "ENTITY_PLAYER_LEVELUP"
+    event:
+      description:
+        - "<gray>Free loot for everyone who shows up.</gray>"
+      # Rewards for players who join. Set a location first with /countdown eventlocation set <name>.
+      # rewards:
+      #   - "give {player} diamond 3"
+
+  restart:
+    preset-description: "5 minute restart warning, then restarts the server"
+    type: MANUAL
+    duration: "5m"
+    display-name: "<red>Server restart</red>"
+    display:
+      types: [ACTION_BAR, BOSS_BAR]
+      bossbar:
+        color: RED
+        style: SOLID
+    messages:
+      format: "{prefix}<red>{name}</red> <gray>in</gray> <white>{formatted}</white>"
+      start: "{prefix}<red>The server will restart soon.</red>"
+      end: "{prefix}<red>Restarting now.</red>"
+    commands:
+      # "restart" needs restart-script to be set up in spigot.yml; without it the server only stops.
+      end:
+        - "save-all"
+        - "restart"
+    event:
+      hidden: true
+
+  season_launch:
+    preset-description: "1 hour countdown to a new season"
+    type: DURATION
+    duration: "1h"
+    display-name: "<aqua>Season launch</aqua>"
+    display:
+      types: [BOSS_BAR]
+      bossbar:
+        color: BLUE
+        style: SEGMENTED_10
+    messages:
+      format: "{prefix}<aqua>{name}</aqua> <gray>in</gray> <white>{formatted}</white>"
+      start: "{prefix}<aqua>The countdown to the new season has begun!</aqua>"
+      end: "{prefix}<green>The new season is live!</green>"
+    sounds:
+      end: "UI_TOAST_CHALLENGE_COMPLETE"
+    event:
+      description:
+        - "<gray>A new season is about to begin.</gray>"

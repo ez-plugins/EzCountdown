@@ -16,6 +16,7 @@ Configuration files live in `plugins/EzCountdown/` and are reloaded with `/count
 | `messages.yml` | All user-facing text; supports MiniMessage for colors and formatting |
 | `countdowns.yml` | Per-countdown definitions: type, date/duration, display types, messages, end commands, teleport |
 | `locations.yml` | Named teleport locations (world, x, y, z, yaw, pitch) |
+| `presets.yml` | Ready-made events for [`/countdown preset`](commands.md); created on first use |
 | `reminders.yml` | Written by the plugin: who asked to be reminded of which countdown |
 | `events.yml` | Written by the plugin: open join windows and who has already been rewarded |
 
@@ -25,11 +26,12 @@ Configuration files live in `plugins/EzCountdown/` and are reloaded with `/count
 
 | Key | Description |
 |---|---|
-| `update-interval` | How often (in seconds) countdowns tick. Lower = smoother display but more CPU. |
-| `default-displays` | Display types enabled by default for new countdowns (`actionbar`, `bossbar`, `chat`, `title`, `scoreboard`, `dialog`). |
+| `defaults.update-interval` | How often (in seconds) new countdowns update. Lower = smoother display but more CPU. |
+| `defaults.display-types` | Display types used when a countdown does not list its own (`ACTION_BAR`, `BOSS_BAR`, `CHAT`, `TITLE`, `SCOREBOARD`, `DIALOG`). |
 | `display-overrides.force-enable.<display>` | Force-enable a display type regardless of runtime support (use with caution). |
-| `placeholder-support` | Enable PlaceholderAPI integration. Requires [PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI) to be installed. |
 | `display.dialog.live` | `false` by default. `true` makes a `DIALOG` countdown tick while the player keeps it open. See [Dialog](feature/display/dialog.md). |
+
+PlaceholderAPI support needs no setting: it is enabled when [PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI) is installed.
 
 ---
 
@@ -202,7 +204,7 @@ Translation tokens are resolved before MiniMessage serialization and before runt
 countdowns:
   new_year:
     type: FIXED_DATE
-    target: "2026-01-01 00:00"
+    target: "2027-01-01 00:00"
     timezone: "UTC"
     display:
       types: [ACTION_BAR, BOSS_BAR]
@@ -217,8 +219,9 @@ countdowns:
     sounds:
       start: "ENTITY_PLAYER_LEVELUP"
       end: "BLOCK_NOTE_BLOCK_PLING"
-    commands_on_end:
-      - "broadcast &6Happy New Year!"
+    commands:
+      end:
+        - "broadcast &6Happy New Year!"
     teleport:
       end: spawn
 
@@ -241,12 +244,13 @@ countdowns:
     messages:
       format: "Maintenance in {formatted}"
       end: "Maintenance complete!"
-    commands_on_end:
-      - "broadcast &aServer is back online!"
+    commands:
+      end:
+        - "broadcast &aServer is back online!"
 
   holiday_sale:
     type: FIXED_DATE
-    target: "2026-12-20 12:00"
+    target: "2027-12-20 12:00"
     display:
       types: [BOSS_BAR, ACTION_BAR]
       bossbar:
@@ -265,4 +269,4 @@ countdowns:
 - Back up `countdowns.yml` before large edits  -  a YAML syntax error will prevent the file from loading.
 - Use `messages.yml` to centralize all player-visible text; test MiniMessage formatting on a staging server.
 - Use `display-overrides.force-enable` only when you understand the compatibility risks. The plugin already includes runtime fallbacks for most display types.
-- `commands_on_end` and `event.rewards` run as console with full operator permissions  -  keep the list minimal and review it regularly.
+- `commands.end` and `event.rewards` run as console with full operator permissions  -  keep the list minimal and review it regularly.

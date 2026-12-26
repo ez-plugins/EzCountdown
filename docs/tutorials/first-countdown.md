@@ -34,7 +34,7 @@ In this tutorial you will create a fixed-date countdown that counts down to New 
 In-game (as an operator), run:
 
 ```
-/countdown create new_year 2027-01-01 00:00
+/countdown create new_year_party 2027-01-01 00:00
 ```
 
 The countdown is created and starts immediately. You should see a brief action bar message.
@@ -46,7 +46,7 @@ The countdown is created and starts immediately. You should see a brief action b
 ## Step 3  -  Check it works
 
 ```
-/countdown info new_year
+/countdown info new_year_party
 ```
 
 The output shows the type (`FIXED_DATE`), the target (`2027-01-01 00:00`), and the running state.
@@ -65,7 +65,7 @@ Open `plugins/EzCountdown/countdowns.yml` in a text editor. You will see an entr
 
 ```yaml
 countdowns:
-  new_year:
+  new_year_party:
     type: FIXED_DATE
     target: "2027-01-01 00:00"
     ...
@@ -75,7 +75,7 @@ Replace the entry with the following to enable both the action bar and a coloure
 
 ```yaml
 countdowns:
-  new_year:
+  new_year_party:
     type: FIXED_DATE
     target: "2027-01-01 00:00"
     timezone: "UTC"
@@ -91,8 +91,9 @@ countdowns:
       format: "<yellow>New Year</yellow> <gray>in</gray> <white>{formatted}</white>"
       start: "<green>New Year countdown started!</green>"
       end: "<gold>Happy New Year!</gold>"
-    commands_on_end:
-      - "broadcast Happy New Year!"
+    commands:
+      end:
+        - "broadcast Happy New Year!"
 ```
 
 ---
@@ -114,8 +115,8 @@ The countdown now shows on the action bar and boss bar with the custom messages.
 You can pause and resume the countdown at any time:
 
 ```
-/countdown stop new_year
-/countdown start new_year
+/countdown stop new_year_party
+/countdown start new_year_party
 ```
 
 Stopping a `FIXED_DATE` countdown and starting it again will resume the timer from where it left off (the target date does not change).

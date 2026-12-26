@@ -109,6 +109,9 @@ public final class Countdown {
      */
     private Set<String> audienceWorlds = new HashSet<>();
 
+    /** Titles are only shown once this many seconds or fewer remain; 0 shows them for the whole run. */
+    private long titleFromSeconds = 0;
+
     /** Set on per-player sessions: the owning player. {@code null} for normal countdowns. */
     private UUID sessionPlayer = null;
 
@@ -412,6 +415,10 @@ public final class Countdown {
     /** @return unmodifiable set of lower-case world names, empty when every world is allowed */
     public Set<String> getAudienceWorlds() { return java.util.Collections.unmodifiableSet(audienceWorlds); }
 
+    public long getTitleFromSeconds() { return titleFromSeconds; }
+
+    public void setTitleFromSeconds(long seconds) { this.titleFromSeconds = Math.max(0, seconds); }
+
     /** Restrict display to the given worlds. {@code null}/empty clears the restriction. */
     public void setAudienceWorlds(Collection<String> worlds) {
         Set<String> next = new HashSet<>();
@@ -466,6 +473,7 @@ public final class Countdown {
         copy.endSound = endSound;
         copy.durationSeconds = durationSeconds;
         copy.audienceWorlds = new HashSet<>(audienceWorlds);
+        copy.titleFromSeconds = titleFromSeconds;
         copy.scope = CountdownScope.PLAYER;
         copy.sessionPlayer = Objects.requireNonNull(player, "player");
         copy.templateName = name;

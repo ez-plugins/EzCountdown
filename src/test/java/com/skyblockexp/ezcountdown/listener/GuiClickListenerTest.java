@@ -48,6 +48,7 @@ public class GuiClickListenerTest {
         setRegistry(listener, registryMock);
 
         Player player = mock(Player.class);
+        org.mockito.Mockito.when(player.hasPermission("ezcountdown.admin")).thenReturn(true);
         InventoryClickEvent missing = mainGuiEvent(player, ClickType.LEFT, "cd");
         when(manager.getCountdown("cd")).thenReturn(Optional.empty());
         when(messages.message(eq("commands.info.missing"), any(Map.class))).thenReturn("missing");
@@ -81,6 +82,7 @@ public class GuiClickListenerTest {
         setRegistry(listener, registryMock);
 
         Player player = mock(Player.class);
+        org.mockito.Mockito.when(player.hasPermission("ezcountdown.admin")).thenReturn(true);
         Countdown cd = new Countdown("cd", CountdownType.MANUAL, EnumSet.noneOf(com.skyblockexp.ezcountdown.display.DisplayType.class), 1, null, "fmt", "s", "e", List.of(), ZoneId.systemDefault());
         when(manager.getCountdown("cd")).thenReturn(Optional.of(cd));
 
@@ -104,6 +106,7 @@ public class GuiClickListenerTest {
         setRegistry(listener, registryMock);
 
         Player player = mock(Player.class);
+        org.mockito.Mockito.when(player.hasPermission("ezcountdown.admin")).thenReturn(true);
         Countdown cd = new Countdown("cd", CountdownType.MANUAL, EnumSet.noneOf(com.skyblockexp.ezcountdown.display.DisplayType.class), 1, null, "fmt", "s", "e", List.of(), ZoneId.systemDefault());
         when(manager.getCountdown("cd")).thenReturn(Optional.of(cd));
 
@@ -132,7 +135,7 @@ public class GuiClickListenerTest {
                 mock(ChatInputListener.class),
                 manager,
                 messages,
-                mock(com.skyblockexp.ezcountdown.bootstrap.Registry.class)
+                adminRegistry()
         );
     }
 
@@ -168,5 +171,13 @@ public class GuiClickListenerTest {
         when(event.getWhoClicked()).thenReturn(player);
         when(event.getRawSlot()).thenReturn(rawSlot);
         return event;
+    }
+
+    private static com.skyblockexp.ezcountdown.bootstrap.Registry adminRegistry() {
+        com.skyblockexp.ezcountdown.bootstrap.Registry registry = mock(com.skyblockexp.ezcountdown.bootstrap.Registry.class);
+        org.mockito.Mockito.when(registry.permissions()).thenReturn(new com.skyblockexp.ezcountdown.command.CountdownPermissions(
+                "ezcountdown.use", "ezcountdown.admin", "ezcountdown.admin", "ezcountdown.admin", "ezcountdown.admin",
+                "ezcountdown.use", "ezcountdown.use", "ezcountdown.admin"));
+        return registry;
     }
 }

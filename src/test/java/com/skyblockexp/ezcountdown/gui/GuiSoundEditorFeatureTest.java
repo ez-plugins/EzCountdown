@@ -47,7 +47,7 @@ public class GuiSoundEditorFeatureTest extends MockBukkitTestBase {
         cd.setDurationSeconds(10);
         manager.createCountdown(cd);
 
-        var player = addPlayer("gui-sound-player-start");
+        var player = addWithPermission("gui-sound-player-start", "ezcountdown.admin");
         registry.gui().editorMenu().openEditor(player, cd);
 
         InventoryClickEvent click = new InventoryClickEvent(
@@ -67,7 +67,7 @@ public class GuiSoundEditorFeatureTest extends MockBukkitTestBase {
         cd.setDurationSeconds(10);
         manager.createCountdown(cd);
 
-        var player = addPlayer("gui-sound-player-apply-start");
+        var player = addWithPermission("gui-sound-player-apply-start", "ezcountdown.admin");
         registry.gui().editorMenu().openEditor(player, cd);
 
         InventoryClickEvent click = new InventoryClickEvent(
@@ -93,7 +93,7 @@ public class GuiSoundEditorFeatureTest extends MockBukkitTestBase {
         cd.setStartSound("BLOCK.NOTE_BLOCK.PLING");
         manager.createCountdown(cd);
 
-        var player = addPlayer("gui-sound-player-clear-start");
+        var player = addWithPermission("gui-sound-player-clear-start", "ezcountdown.admin");
         registry.gui().editorMenu().openEditor(player, cd);
 
         InventoryClickEvent click = new InventoryClickEvent(
@@ -117,7 +117,7 @@ public class GuiSoundEditorFeatureTest extends MockBukkitTestBase {
         cd.setDurationSeconds(10);
         manager.createCountdown(cd);
 
-        var player = addPlayer("gui-sound-player-end");
+        var player = addWithPermission("gui-sound-player-end", "ezcountdown.admin");
         registry.gui().editorMenu().openEditor(player, cd);
 
         InventoryClickEvent click = new InventoryClickEvent(
@@ -138,7 +138,7 @@ public class GuiSoundEditorFeatureTest extends MockBukkitTestBase {
                 cd.setDurationSeconds(10);
                 manager.createCountdown(cd);
 
-                var player = addPlayer("gui-sound-player-apply-end");
+                var player = addWithPermission("gui-sound-player-apply-end", "ezcountdown.admin");
                 registry.gui().editorMenu().openEditor(player, cd);
 
                 InventoryClickEvent click = new InventoryClickEvent(

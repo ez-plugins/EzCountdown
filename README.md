@@ -1,4 +1,7 @@
 # EzCountdown
+
+**Requires Paper or Spigot 1.18 or newer and Java 17+.** It does not run on Minecraft 1.17 or older.
+
 [![CI](https://github.com/ez-plugins/EzCountdown/actions/workflows/ci.yml/badge.svg)](https://github.com/ez-plugins/EzCountdown/actions/workflows/ci.yml) [![Coverage](https://codecov.io/gh/ez-plugins/EzCountdown/branch/main/graph/badge.svg)](https://codecov.io/gh/ez-plugins/EzCountdown) [![Release](https://img.shields.io/github/v/release/ez-plugins/EzCountdown)](https://github.com/ez-plugins/EzCountdown/releases) [![License](https://img.shields.io/github/license/ez-plugins/EzCountdown)](https://github.com/ez-plugins/EzCountdown/blob/main/LICENSE) [![Issues](https://img.shields.io/github/issues/ez-plugins/EzCountdown)](https://github.com/ez-plugins/EzCountdown/issues)
 
 EzCountdown provides configurable countdown timers for events, launches, and maintenance windows across your server.
@@ -11,7 +14,16 @@ EzCountdown provides configurable countdown timers for events, launches, and mai
 | --- | --- | --- |
 | ![Title countdown followed by fireworks](docs/images/launch-countdown.gif) | ![Joining an event from the event hub](docs/images/event-hub.gif) | ![Dialog counting down](docs/images/live-dialog.gif) |
 
+## Quick start
+```
+/countdown preset drop_party
+```
+That creates and starts a 10 minute drop party. There are also `restart` and `season_launch` presets, and you can add your own in `presets.yml` ([commands](docs/commands.md)).
+
+**New Year:** fresh installs include a `new_year` countdown with fireworks, switched off. Set its `timezone` in `countdowns.yml`, run `/countdown reload`, then `/countdown start new_year` ([setup](docs/topics/new-year-update.md)).
+
 ## Features
+- Event presets: `/countdown preset` creates a ready-made event without YAML.
 - Fixed date, duration, recurring, and manual countdown modes.
 - Display options: action bar, boss bar (1.9+), chat, title, scoreboard, and dialog (Paper 1.21.7+).
 - Optional start/end sounds per countdown (`sounds.start`, `sounds.end`) using Bukkit `Sound` names.
@@ -30,7 +42,7 @@ EzCountdown provides configurable countdown timers for events, launches, and mai
 See [docs/commands.md](docs/commands.md) for the full command list and usage.
 
 ## Countdown Types
-- **Fixed date**: Runs toward a specific date/time (e.g. `2026-01-01 00:00`).
+- **Fixed date**: Runs toward a specific date/time (e.g. `2027-01-01 00:00`).
 - **Duration**: Runs for a set amount of time starting immediately (or on create if enabled).
 - **Manual**: Uses a duration but stays stopped until `/countdown start` is run.
 - **Recurring**: Repeats on the same month/day/time every year.
@@ -98,7 +110,7 @@ Comprehensive documentation is available in the `docs/` folder. Quick links:
 
 ## Example
 ```
-/countdown create new_year 2026-01-01 00:00
+/countdown create new_year_party 2027-01-01 00:00
 ```
 
 ## Teleporting Players on Countdown Start/End

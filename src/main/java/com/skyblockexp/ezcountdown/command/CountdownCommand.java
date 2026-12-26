@@ -63,6 +63,7 @@ public final class CountdownCommand implements CommandExecutor, TabCompleter {
     private void sendUsage(CommandSender sender) {
         sender.sendMessage(registry.messages().message("commands.usage.header"));
         sender.sendMessage(registry.messages().message("commands.usage.create"));
+        sender.sendMessage(registry.messages().message("commands.usage.preset"));
         sender.sendMessage(registry.messages().message("commands.usage.start"));
         sender.sendMessage(registry.messages().message("commands.usage.stop"));
         sender.sendMessage(registry.messages().message("commands.usage.delete"));

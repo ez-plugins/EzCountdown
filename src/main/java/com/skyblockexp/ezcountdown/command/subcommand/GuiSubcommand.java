@@ -22,7 +22,7 @@ public final class GuiSubcommand implements Subcommand {
             sender.sendMessage(messageManager.message("commands.gui.only-players"));
             return;
         }
-        if (!hasPermission(sender, registry.permissions().list())) {
+        if (!hasPermission(sender, registry.permissions().create())) {
             sender.sendMessage(messageManager.message("commands.gui.no-permission"));
             return;
         }

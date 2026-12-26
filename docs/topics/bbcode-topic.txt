@@ -1,9 +1,18 @@
+[CENTER][B]Requires Paper or Spigot 1.18 or newer and Java 17+.[/B] It does not run on Minecraft 1.17 or older. Dialog features need Paper 1.21.7+.[/CENTER]
 [CENTER][SIZE=6][B]EzCountdown[/B][/SIZE]
 [SIZE=4]Countdowns your players actually notice[/SIZE]
-[SIZE=2]Paper / Spigot 1.18+ • Java 17+ • PlaceholderAPI ready • Dialog features need Paper 1.21.7+[/SIZE]
 [IMG]https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/displays.gif[/IMG][/CENTER]
 
 Launches, drop parties, season resets, sales and cooldowns, shown on the boss bar, action bar, title, chat, scoreboard or a native dialog.
+
+[SIZE=5][B]New Year countdown, ready to start[/B][/SIZE]
+[IMG]https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/launch-countdown.gif[/IMG]
+A boss bar counts down to 2027, a big title takes over for the last 10 seconds, and fireworks go off at midnight. On a fresh install of 2.3.0:
+[LIST=1]
+[*]In [ICODE]plugins/EzCountdown/countdowns.yml[/ICODE], set [ICODE]timezone[/ICODE] under [ICODE]new_year[/ICODE] to yours.
+[*]Run [ICODE]/countdown reload[/ICODE].
+[*]Run [ICODE]/countdown start new_year[/ICODE].
+[/LIST]
 
 [SIZE=5][B]Highlights[/B][/SIZE]
 [LIST]
@@ -14,10 +23,6 @@ Launches, drop parties, season resets, sales and cooldowns, shown on the boss ba
 [*][B]Commands, teleports, sounds and fireworks[/B] when a countdown starts or ends.
 [*][B]In-game editor[/B] and YAML, with MiniMessage colors.
 [/LIST]
-
-[SIZE=5][B]Finish with a bang[/B][/SIZE]
-[IMG]https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/launch-countdown.gif[/IMG]
-Big title countdowns, then fireworks, sounds, teleports and console commands the moment the timer hits zero.
 
 [SIZE=5][B]Event hub[/B][/SIZE]
 [IMG]https://raw.githubusercontent.com/ez-plugins/EzCountdown/main/docs/images/event-hub.gif[/IMG]

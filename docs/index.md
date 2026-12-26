@@ -6,6 +6,8 @@ nav_order: 1
 
 # EzCountdown
 
+**Requires Paper or Spigot 1.18 or newer and Java 17+.** It does not run on Minecraft 1.17 or older.
+
 [![CI](https://github.com/ez-plugins/EzCountdown/actions/workflows/ci.yml/badge.svg)](https://github.com/ez-plugins/EzCountdown/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ez-plugins/EzCountdown)](https://github.com/ez-plugins/EzCountdown/releases)
 [![License](https://img.shields.io/github/license/ez-plugins/EzCountdown)](https://github.com/ez-plugins/EzCountdown/blob/main/LICENSE)
@@ -34,7 +36,7 @@ A feature-rich countdown plugin for Paper/Spigot servers. Create countdowns for 
 2. Create your first countdown:
 
    ```
-   /countdown create new_year 2026-01-01 00:00
+   /countdown create new_year_party 2027-01-01 00:00
    ```
 
 3. The countdown starts automatically and shows on the action bar using defaults from `config.yml`.

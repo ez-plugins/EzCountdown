@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-26
+
+### Added
+
+- **New Year countdown** - fresh installs get a `new_year` countdown in `countdowns.yml`, switched off: boss bar, a title for the last 10 seconds and fireworks at midnight. Start it with `/countdown start new_year`. Existing installs keep their own `countdowns.yml`.
+- **Late titles** - `display.title.from` shows the title only for the last stretch, for example `10s`.
+- Fireworks at a location named `spawn` use the main world's spawn point until you set one.
+- **Event presets** - `/countdown preset <preset> [name] [duration]` creates a countdown from `presets.yml`. Bundled: `drop_party`, `restart`, `season_launch`.
+- **Event settings in the GUI** - a new button in the countdown editor edits the display name, description, join location, join window, rewards, reminder sound and hidden flag.
+
+### Security
+
+- `/countdown gui` could be opened by any player, who could then start, stop and edit countdowns. The GUI and every click in it now require the create permission (default `ezcountdown.admin`).
+
+### Fixed
+
+- **GUI edits lost settings** - editing messages, display types, end commands or auto restart reset the boss bar style and clock alignment, and some of these also removed sounds and auto restart.
+- **Docs** - end commands are documented as `commands.end` (not `commands_on_end`), and the default setting keys in the configuration page are corrected.
+
+### Changed
+
+- Releases are only marked compatible with Minecraft 1.18 and newer on Modrinth.
+- Date examples use 2027.
+
 ## [2.2.0] - 2026-12-23
 
 ### Added

@@ -24,7 +24,7 @@ Add `DIALOG` to `display.types` for a countdown:
 countdowns:
   event:
     type: FIXED_DATE
-    target: "2026-01-01 00:00"
+    target: "2027-01-01 00:00"
     display:
       types:
         - DIALOG

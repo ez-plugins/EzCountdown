@@ -1,7 +1,38 @@
 countdowns:
+  # Ready to go, but switched off. Start it with: /countdown start new_year
+  # Set your timezone first, then /countdown reload. A boss bar counts down, a title takes over
+  # for the last 10 seconds, and fireworks go off at midnight.
+  new_year:
+    type: FIXED_DATE
+    target: "2027-01-01 00:00"
+    timezone: "UTC"                # for example "Europe/Amsterdam" or "America/New_York"
+    running: false
+    display-name: "<gold>New Year</gold>"
+    display:
+      types: [BOSS_BAR, TITLE]
+      title:
+        from: "10s"                # show the title only for the last 10 seconds
+      bossbar:
+        color: YELLOW
+        style: SOLID
+    messages:
+      format: "<gold>New Year</gold> <gray>in</gray> <yellow>{formatted}</yellow>"
+      start: "<gold>The countdown to the New Year has started!</gold>"
+      end: "<gold><bold>Happy New Year!</bold></gold>"
+    sounds:
+      end: "UI_TOAST_CHALLENGE_COMPLETE"
+    firework:
+      end:
+        # World spawn until you move it: /countdown location add spawn
+        location: spawn
+        effects:
+          - { type: BALL_LARGE, colors: [YELLOW, ORANGE], fade: [WHITE], power: 1, count: 30, interval: 4, offset: { y: 10 } }
+          - { type: STAR, colors: [RED, FUCHSIA], power: 2, count: 15, interval: 8, offset: { x: 6, y: 12 } }
+          - { type: BURST, colors: [AQUA, BLUE], power: 1, count: 20, interval: 6, offset: { x: -6, y: 12 } }
+
   # example_event:
   #   type: FIXED_DATE
-  #   target: "2026-01-01 00:00"
+  #   target: "2027-01-01 00:00"
   #   running: false
   #   display:
   #     types: [ACTION_BAR, BOSS_BAR]

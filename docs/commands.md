@@ -16,7 +16,7 @@ Create a new countdown. The command syntax depends on the type:
 
 | Type | Syntax | Example |
 |---|---|---|
-| Fixed date | `/countdown create <name> <YYYY-MM-DD> <HH:mm>` | `/countdown create new_year 2026-01-01 00:00` |
+| Fixed date | `/countdown create <name> <YYYY-MM-DD> <HH:mm>` | `/countdown create new_year_party 2027-01-01 00:00` |
 | Duration | `/countdown create <name> duration <time>` | `/countdown create maintenance duration 2h` |
 | Manual | `/countdown create <name> manual <time>` | `/countdown create launch manual 30m` |
 | Recurring (yearly) | `/countdown create <name> recurring <month> <day> <HH:mm>` | `/countdown create xmas recurring 12 25 00:00` |
@@ -45,6 +45,32 @@ Example  -  announce every 2 hours, UTC:
 ```
 /countdown create announce recurring 0 0 00:00 --align-to-clock --align-interval 2h --timezone UTC --missed-run-policy SKIP
 ```
+
+---
+
+### `/countdown preset`
+
+```
+/countdown preset
+/countdown preset <preset> [name] [duration]
+```
+
+Create a ready-made event from `presets.yml` without writing YAML. With no argument, lists the presets. The name defaults to the preset's id. Requires the same permission as `create`.
+
+| Preset | What it creates | Starts |
+|---|---|---|
+| `drop_party` | 10 minute drop party on the action bar and boss bar | Right away |
+| `restart` | 5 minute warning, then `save-all` and `restart` | On `/countdown start restart` |
+| `season_launch` | 1 hour boss bar countdown to a new season | Right away |
+
+`restart` needs `restart-script` set up in `spigot.yml`, otherwise the server only stops.
+
+```
+/countdown preset drop_party 30m
+/countdown preset season_launch season3 2d
+```
+
+`presets.yml` is created the first time you use the command. Edit the entries or add your own; they use the same keys as `countdowns.yml`, except that only `DURATION` and `MANUAL` work and `teleport` and `firework` sections are not copied.
 
 ---
 
@@ -141,7 +167,7 @@ See [Permissions](permissions) for recommended group assignments.
 ## Tips
 
 - After creating a countdown, edit `plugins/EzCountdown/countdowns.yml` to configure display types, custom messages, end commands, and teleport behaviour  -  then run `/countdown reload`.
-- Test `commands_on_end` on a staging server first; they run as console with full permissions.
+- Test `commands.end` on a staging server first; they run as console with full permissions.
 - Use `manual` type for countdown events you want to arm in advance and trigger at the right moment.
 
 ## Event hub
